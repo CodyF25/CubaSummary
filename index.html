@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuban Missile Crisis — Review Activity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a08;
+      --surface: #111110;
+      --surface-2: #1a1a18;
+      --border: #2a2a26;
+      --text: #c8c5b8;
+      --text-muted: #6a6860;
+      --text-faint: #3a3835;
+      --primary: #c8a84b;     /* aged gold / declassified yellow */
+      --primary-dim: #7a6428;
+      --danger: #b84040;
+      --danger-dim: #5a2020;
+      --success: #4a8c4a;
+      --success-dim: #2a4a2a;
+      --radius: 2px;
+      --font-display: 'Special Elite', 'Courier New', monospace;
+      --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* CRT scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ---- LAYOUT ---- */
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      padding: 2rem 1rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .container { width: 100%; max-width: 720px; }
+
+    /* ---- TYPOGRAPHY ---- */
+    .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      color: var(--primary);
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+    }
+
+    .subtitle {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    p { color: var(--text-muted); max-width: 60ch; }
+
+    /* ---- DIVIDER ---- */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ---- BUTTON ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.4rem;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid var(--primary-dim);
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      border-radius: var(--radius);
+      transition: background 150ms, border-color 150ms, color 150ms;
+    }
+    .btn:hover { background: var(--primary-dim); border-color: var(--primary); color: #fff; }
+    .btn:active { transform: scale(0.98); }
+    .btn.btn-lg { padding: 0.8rem 2rem; font-size: 13px; }
+    .btn.btn-ghost { border-color: var(--border); color: var(--text-muted); }
+    .btn.btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: var(--text-muted); }
+
+    /* ---- CARD ---- */
+    .card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    /* ---- BADGE ---- */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+    }
+    .badge-gold { background: rgba(200,168,75,0.15); color: var(--primary); border: 1px solid var(--primary-dim); }
+    .badge-red  { background: rgba(184,64,64,0.15);  color: #e06060;         border: 1px solid var(--danger-dim); }
+    .badge-green{ background: rgba(74,140,74,0.15);  color: #6abf6a;         border: 1px solid var(--success-dim); }
+
+    /* ---- PROGRESS BAR ---- */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.4s ease;
+    }
+
+    /* ==================== INTRO SCREEN ==================== */
+    #intro { text-align: center; }
+    #intro .stamp {
+      display: inline-block;
+      border: 3px solid var(--danger);
+      color: var(--danger);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.25em;
+      padding: 0.3rem 0.8rem;
+      transform: rotate(-4deg);
+      margin-bottom: 2rem;
+      opacity: 0.85;
+    }
+    #intro .fact-list {
+      text-align: left;
+      list-style: none;
+      margin: 1.5rem 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+    #intro .fact-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    #intro .fact-list li .bullet {
+      color: var(--primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== QUIZ SCREEN ==================== */
+    #quiz { justify-content: flex-start; padding-top: 3rem; }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .q-number {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    .q-text {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text);
+      line-height: 1.4;
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 150ms, background 150ms;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary-dim); background: var(--surface-2); }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct  { border-color: var(--success); background: rgba(74,140,74,0.12); color: #8ad48a; }
+    .option-btn.wrong    { border-color: var(--danger);  background: rgba(184,64,64,0.12);  color: #e08080; }
+    .option-btn.reveal   { border-color: var(--primary-dim); background: rgba(200,168,75,0.08); color: var(--primary); }
+
+    .option-key {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: bold;
+      min-width: 18px;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-left: 2px solid var(--primary);
+      background: rgba(200,168,75,0.06);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      display: none;
+    }
+    .feedback-box.show { display: block; animation: fadeIn 0.3s ease; }
+    .feedback-box .feedback-result {
+      font-family: var(--font-display);
+      font-size: 13px;
+      margin-bottom: 0.4rem;
+    }
+    .feedback-box.correct-fb { border-left-color: var(--success); background: rgba(74,140,74,0.06); }
+    .feedback-box.correct-fb .feedback-result { color: #6abf6a; }
+    .feedback-box.wrong-fb   { border-left-color: var(--danger);  background: rgba(184,64,64,0.06); }
+    .feedback-box.wrong-fb .feedback-result   { color: #e06060; }
+
+    .quiz-nav {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ==================== MATCHING SCREEN ==================== */
+    #matching { justify-content: flex-start; padding-top: 3rem; }
+
+    .match-instructions {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .match-columns { grid-template-columns: 1fr; }
+    }
+
+    .match-col-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .match-item {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      transition: border-color 150ms, background 150ms;
+      user-select: none;
+      line-height: 1.4;
+    }
+    .match-item.selected   { border-color: var(--primary); background: rgba(200,168,75,0.1); color: var(--primary); }
+    .match-item.matched-ok { border-color: var(--success); background: rgba(74,140,74,0.1);  color: #8ad48a; cursor: default; }
+    .match-item.matched-err{ border-color: var(--danger);  background: rgba(184,64,64,0.1);  color: #e08080; cursor: default; }
+    .match-item.disabled   { opacity: 0.35; cursor: default; }
+    .match-item:hover:not(.matched-ok):not(.matched-err):not(.disabled):not(.selected) {
+      border-color: var(--text-muted);
+      background: var(--surface-2);
+    }
+
+    .match-score-row {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* ==================== TIMELINE SCREEN ==================== */
+    #timeline { justify-content: flex-start; padding-top: 3rem; }
+
+    .tl-instructions {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .tl-drop-zone {
+      min-height: 48px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 0.4rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: border-color 150ms, background 150ms;
+      position: relative;
+    }
+    .tl-drop-zone.drag-over { border-color: var(--primary); background: rgba(200,168,75,0.06); }
+    .tl-drop-zone.filled-ok  { border-color: var(--success); border-style: solid; }
+    .tl-drop-zone.filled-err { border-color: var(--danger);  border-style: solid; }
+
+    .tl-slot-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      min-width: 80px;
+      flex-shrink: 0;
+    }
+
+    .tl-card {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      font-size: 12px;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 150ms;
+    }
+    .tl-card:active { cursor: grabbing; }
+    .tl-card.dragging { opacity: 0.4; }
+
+    .tl-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      min-height: 60px;
+    }
+
+    /* ==================== RESULTS SCREEN ==================== */
+    #results { text-align: center; }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 1.5rem auto;
+      background: rgba(200,168,75,0.08);
+    }
+    .score-circle .big-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .score-circle .out-of {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    .result-breakdown {
+      text-align: left;
+      margin: 1.5rem 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      font-size: 12px;
+    }
+    .result-row .section-name { color: var(--text-muted); }
+    .result-row .section-score { font-family: var(--font-display); font-size: 14px; }
+    .result-row.ok  .section-score { color: #6abf6a; }
+    .result-row.bad .section-score { color: #e06060; }
+
+    .debrief-quote {
+      border-left: 2px solid var(--primary-dim);
+      padding: 0.75rem 1rem;
+      margin: 1.5rem 0;
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: left;
+    }
+    .debrief-quote cite {
+      display: block;
+      font-size: 11px;
+      margin-top: 0.5rem;
+      color: var(--text-faint);
+      font-style: normal;
+      letter-spacing: 0.1em;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    /* ---- misc ---- */
+    .gap-1 { gap: 0.25rem; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     SCREEN 1: INTRO
+============================================================ -->
+<div id="intro" class="screen active">
+  <div class="container">
+    <div class="stamp">DECLASSIFIED</div>
+
+    <div class="label mb-2">Post-Lesson Review Activity</div>
+    <h1 class="title mb-3">Cuban Missile Crisis</h1>
+    <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:13px;">
+      You've learned about the 13 most dangerous days in human history. Now test what you remember.
+    </p>
+
+    <div class="divider"><span class="label">What's Inside</span></div>
+
+    <ul class="fact-list">
+      <li>
+        <span class="bullet">▸</span>
+        <span><strong style="color:var(--text)">10 Multiple-Choice Questions</strong> — key decisions, people, dates, and outcomes</span>
+      </li>
+      <li>
+        <span class="bullet">▸</span>
+        <span><strong style="color:var(--text)">People & Roles Matching</strong> — match advisors and leaders to what they argued</span>
+      </li>
+      <li>
+        <span class="bullet">▸</span>
+        <span><strong style="color:var(--text)">Timeline Ordering</strong> — drag the major events into the correct sequence</span>
+      </li>
+    </ul>
+
+    <div class="divider"></div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-lg" onclick="startActivity()">
+        ▶ &nbsp;BEGIN DEBRIEF
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCREEN 2: QUIZ
+============================================================ -->
+<div id="quiz" class="screen">
+  <div class="container">
+    <div class="quiz-header">
+      <span class="q-number" id="q-counter">QUESTION 1 / 10</span>
+      <span class="badge badge-gold" id="q-score-live">Score: 0</span>
+    </div>
+    <div class="progress-bar-wrap mb-3">
+      <div class="progress-bar-fill" id="q-progress" style="width:10%"></div>
+    </div>
+
+    <div class="card">
+      <div class="label" id="q-round-tag">ROUND 1 — OCT 14</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-grid" id="q-options"></div>
+      <div class="feedback-box" id="q-feedback">
+        <div class="feedback-result" id="q-feedback-result"></div>
+        <span id="q-feedback-note"></span>
+      </div>
+    </div>
+
+    <div class="quiz-nav">
+      <button class="btn" id="q-next-btn" onclick="nextQuestion()" style="display:none">
+        Next →
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCREEN 3: MATCHING
+============================================================ -->
+<div id="matching" class="screen">
+  <div class="container">
+    <div class="label mb-2">Part 2 of 3</div>
+    <div class="subtitle mb-2">People & Positions</div>
+    <p class="match-instructions">
+      Select a person on the left, then select the statement that matches their position during the crisis.
+    </p>
+
+    <div class="match-columns">
+      <div>
+        <div class="match-col-label">Person</div>
+        <div id="match-left"></div>
+      </div>
+      <div>
+        <div class="match-col-label">Their Position</div>
+        <div id="match-right"></div>
+      </div>
+    </div>
+
+    <div class="match-score-row">
+      <span class="label" id="match-status">Select a person to begin</span>
+      <button class="btn" id="match-next-btn" onclick="goToTimeline()" style="display:none">
+        Continue →
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCREEN 4: TIMELINE
+============================================================ -->
+<div id="timeline" class="screen">
+  <div class="container">
+    <div class="label mb-2">Part 3 of 3</div>
+    <div class="subtitle mb-2">Order of Events</div>
+    <p class="tl-instructions">
+      Drag each event from the bank into the correct numbered slot. Slots are ordered earliest (1) to latest (6).
+    </p>
+
+    <div id="tl-slots" style="margin-bottom:1rem;"></div>
+
+    <div class="label" style="margin-bottom:0.4rem;">Event Bank</div>
+    <div class="tl-bank" id="tl-bank"></div>
+
+    <div class="match-score-row" style="margin-top:1rem;">
+      <span class="label" id="tl-status">Drag events to the slots above</span>
+      <button class="btn" id="tl-next-btn" onclick="goToResults()" style="display:none">
+        See Results →
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCREEN 5: RESULTS
+============================================================ -->
+<div id="results" class="screen">
+  <div class="container">
+    <div class="stamp" style="display:inline-block; transform:rotate(3deg);">DEBRIEFED</div>
+
+    <h2 class="title" style="margin-top:1rem;">Mission Complete</h2>
+    <div class="score-circle">
+      <span class="big-num" id="final-score">0</span>
+      <span class="out-of" id="final-out-of">/ 0 pts</span>
+    </div>
+
+    <div class="label mb-2 text-center" id="final-grade"></div>
+
+    <div class="result-breakdown" id="result-breakdown"></div>
+
+    <div class="debrief-quote" id="debrief-quote"></div>
+
+    <div class="results-actions">
+      <button class="btn btn-ghost" onclick="restartActivity()">↺ &nbsp;Try Again</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const QUIZ_QUESTIONS = [
+  {
+    tag: "OCT 14, 1962 — DISCOVERY",
+    q: "How did the United States first discover Soviet missiles in Cuba?",
+    options: [
+      "A CIA informant inside the Kremlin sent a telegram",
+      "A U-2 spy plane returned with photographic evidence",
+      "Cuba's foreign minister accidentally leaked the information",
+      "The Soviets announced the missiles in a Radio Moscow broadcast"
+    ],
+    correct: 1,
+    note: "On October 14, 1962, a U-2 reconnaissance aircraft photographed Soviet missile installations under construction in western Cuba. The images reached President Kennedy two days later."
+  },
+  {
+    tag: "THE OPTIONS — EXCOMM",
+    q: "What did Kennedy ultimately choose as his first response to the missiles?",
+    options: [
+      "Immediate airstrikes to destroy the missile sites",
+      "A full-scale ground invasion of Cuba",
+      "A naval quarantine (blockade) around Cuba",
+      "Secret back-channel diplomacy with no public action"
+    ],
+    correct: 2,
+    note: "Kennedy chose a naval quarantine — deliberately called a 'quarantine' rather than 'blockade' because a blockade is technically an act of war under international law."
+  },
+  {
+    tag: "KEY PEOPLE — ADVISORS",
+    q: "Which advisor most strongly urged immediate airstrikes, arguing every hour of delay put American cities at risk?",
+    options: [
+      "Robert Kennedy",
+      "Dean Rusk",
+      "Robert McNamara",
+      "General Curtis LeMay"
+    ],
+    correct: 3,
+    note: "Gen. Curtis LeMay, Air Force Chief of Staff, pushed aggressively for bombing throughout the crisis. He later called Kennedy's blockade 'almost as bad as the appeasement at Munich.'"
+  },
+  {
+    tag: "THE BLOCKADE — OCT 22",
+    q: "Why did Kennedy move the naval blockade line closer to Cuba during the standoff?",
+    options: [
+      "To prevent Soviet submarines from escaping",
+      "To give Soviet ships more time to turn around and avoid a confrontation",
+      "Because Congress demanded tighter control of Cuban waters",
+      "U-2 photos showed missiles were already operational"
+    ],
+    correct: 1,
+    note: "Kennedy shortened the blockade line from 800 to 500 miles to buy Khrushchev more hours. Dean Rusk famously said afterward: 'We're eyeball to eyeball, and I think the other fellow just blinked.'"
+  },
+  {
+    tag: "SUBMARINE B-59",
+    q: "What nearly caused Soviet submarine B-59 to fire a nuclear torpedo at the US Navy?",
+    options: [
+      "Captain Savitsky received a direct order from Moscow to attack",
+      "The submarine was depth-charged by the US Navy and the captain believed war had started",
+      "A navigation error placed the sub inside US territorial waters",
+      "Communications equipment failed and the captain assumed the worst"
+    ],
+    correct: 1,
+    note: "US destroyers dropped depth charges to force B-59 to surface. Out of contact with Moscow for days, Captain Savitsky believed war had begun. Officer Vasili Arkhipov refused to authorize launch — possibly saving the world."
+  },
+  {
+    tag: "THE UN — OCT 25",
+    q: "What did US Ambassador Adlai Stevenson famously do at the UN Security Council?",
+    options: [
+      "Proposed a ceasefire and offered to withdraw US forces from the Caribbean",
+      "Presented spy plane photographs and demanded the Soviet ambassador admit the missiles existed",
+      "Asked the UN Secretary-General to personally negotiate with Castro",
+      "Walked out of the session to protest Soviet lying"
+    ],
+    correct: 1,
+    note: "When Soviet Ambassador Zorin denied the missiles existed, Stevenson showed the aerial photographs and said he was prepared to wait for a response 'until hell freezes over.' It became one of the most famous moments in UN history."
+  },
+  {
+    tag: "BLACK SATURDAY — OCT 27",
+    q: "Why is October 27, 1962 considered the most dangerous day of the entire crisis?",
+    options: [
+      "Kennedy and Khrushchev exchanged direct threats of nuclear war over the phone",
+      "A US U-2 was shot down over Cuba, another strayed into Soviet airspace, and Castro urged Khrushchev to launch a first strike",
+      "Soviet ground troops in Cuba opened fire on a US naval vessel",
+      "Both countries' nuclear launch systems briefly malfunctioned simultaneously"
+    ],
+    correct: 1,
+    note: "Multiple simultaneous crises converged: Rudolf Anderson's U-2 was shot down (he died), another U-2 accidentally entered Soviet airspace over Alaska, and Castro wrote to Khrushchev urging a first nuclear strike on the US."
+  },
+  {
+    tag: "THE DEAL — OCT 28",
+    q: "What was the secret part of the agreement that ended the crisis?",
+    options: [
+      "The US secretly agreed to recognize Cuba's communist government",
+      "The US secretly agreed to remove its Jupiter missiles from Turkey within 6 months",
+      "The US secretly paid the USSR $500 million to withdraw the missiles",
+      "The US secretly withdrew all naval forces from the Caribbean for 30 days"
+    ],
+    correct: 1,
+    note: "Robert Kennedy met Soviet Ambassador Dobrynin on the night of Oct 27. The public deal: no US invasion of Cuba. The secret deal: Jupiter missiles removed from Turkey within 6 months. Kennedy demanded this never be made public."
+  },
+  {
+    tag: "KEY FACTS",
+    q: "How many Soviet troops were secretly stationed in Cuba — a number far higher than US intelligence estimated?",
+    options: [
+      "About 5,000",
+      "About 10,000",
+      "About 42,000",
+      "About 90,000"
+    ],
+    correct: 2,
+    note: "The US estimated roughly 10,000 Soviet troops in Cuba. The actual number was 42,000 — with tactical nuclear weapons they were pre-authorized to use against any US invasion force."
+  },
+  {
+    tag: "LEGACY",
+    q: "What direct communication tool was created between Washington and Moscow as a result of the crisis?",
+    options: [
+      "The United Nations Security Council's emergency hotline",
+      "The Moscow–Washington Direct Communications Link (the 'Hotline')",
+      "A permanent CIA–KGB back-channel using coded newspaper ads",
+      "A NATO communications satellite dedicated to US-Soviet messaging"
+    ],
+    correct: 1,
+    note: "The Washington–Moscow Hotline (nicknamed the 'Red Phone,' though it was never actually a red phone) was established in June 1963 so leaders could communicate instantly during future crises."
+  }
+];
+
+const MATCH_PAIRS = [
+  { person: "Gen. Curtis LeMay",   role: "Air Force Chief",       position: "\"We must strike now — every hour of delay puts American cities at risk.\"" },
+  { person: "Robert Kennedy",       role: "Attorney General",      position: "\"A sneak attack would be Pearl Harbor in reverse. We cannot do this.\"" },
+  { person: "Adlai Stevenson",      role: "UN Ambassador",         position: "\"Don't wait for the translation — yes or no? Do those missiles exist?\"" },
+  { person: "Robert McNamara",      role: "Sec. of Defense",       position: "\"I stepped outside and looked at the sunset. I wondered if it would be my last.\"" },
+  { person: "Dean Rusk",            role: "Sec. of State",         position: "\"We're eyeball to eyeball, and I think the other fellow just blinked.\"" },
+  { person: "Vasili Arkhipov",      role: "Soviet Sub Officer",    position: "Refused to authorize a nuclear torpedo launch on submarine B-59, possibly saving the world." },
+];
+
+const TIMELINE_EVENTS = [
+  { id: 0, text: "U-2 spy plane photographs Soviet missile sites in Cuba",              correctSlot: 0 },
+  { id: 1, text: "Kennedy addresses the nation on live television",                     correctSlot: 1 },
+  { id: 2, text: "Soviet ships approach the naval blockade line — then turn back",       correctSlot: 2 },
+  { id: 3, text: "Adlai Stevenson confronts the USSR at the UN Security Council",       correctSlot: 3 },
+  { id: 4, text: "U-2 shot down; Black Saturday — most dangerous day of the crisis",    correctSlot: 4 },
+  { id: 5, text: "Radio Moscow broadcasts Khrushchev's acceptance of the deal",         correctSlot: 5 },
+];
+
+const TIMELINE_SLOT_DATES = [
+  "Oct 14", "Oct 22", "Oct 24", "Oct 25", "Oct 27", "Oct 28"
+];
+
+const DEBRIEF_QUOTES = [
+  { text: "We're eyeball to eyeball, and I think the other fellow just blinked.", author: "Dean Rusk, Secretary of State" },
+  { text: "Nuclear war is not a chess game. There's no way to win — only different degrees of losing.", author: "President John F. Kennedy" },
+  { text: "I thought it was the last Saturday I would ever see.", author: "Robert McNamara, Secretary of Defense" },
+  { text: "Only fools can allow themselves a nuclear war.", author: "Nikita Khrushchev, Premier of the USSR" },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+let matchSelected = null;   // index of selected left item
+let matchPairs = [];        // shuffled copy
+let matchRightShuffled = [];
+let matchCorrect = 0;
+let matchResults = [];      // [{leftIdx, rightIdx, ok}]
+
+let tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null); // slotIndex -> eventId or null
+let tlCorrect = 0;
+let tlChecked = false;
+let tlDragId = null;
+
+// ============================================================
+// NAV HELPERS
+// ============================================================
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startActivity() {
+  quizIndex = 0;
+  quizScore = 0;
+  renderQuestion();
+  show('quiz');
+}
+
+function restartActivity() {
+  quizIndex = 0;
+  quizScore = 0;
+  matchSelected = null;
+  matchCorrect = 0;
+  matchResults = [];
+  tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null);
+  tlCorrect = 0;
+  tlChecked = false;
+  tlDragId = null;
+  renderQuestion();
+  show('intro');
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function renderQuestion() {
+  const q = QUIZ_QUESTIONS[quizIndex];
+  const total = QUIZ_QUESTIONS.length;
+
+  document.getElementById('q-counter').textContent = `QUESTION ${quizIndex + 1} / ${total}`;
+  document.getElementById('q-score-live').textContent = `Score: ${quizScore}`;
+  document.getElementById('q-progress').style.width = `${((quizIndex + 1) / total) * 100}%`;
+  document.getElementById('q-round-tag').textContent = q.tag;
+  document.getElementById('q-text').textContent = q.q;
+
+  const keys = ['A', 'B', 'C', 'D'];
+  const optionsEl = document.getElementById('q-options');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-key">${keys[i]}.</span><span>${opt}</span>`;
+    btn.onclick = () => answerQuestion(i);
+    optionsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box';
+  document.getElementById('q-next-btn').style.display = 'none';
+  quizAnswered = false;
+}
+
+function answerQuestion(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const q = QUIZ_QUESTIONS[quizIndex];
+  const correct = idx === q.correct;
+  if (correct) quizScore++;
+
+  const btns = document.querySelectorAll('#q-options .option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box show ' + (correct ? 'correct-fb' : 'wrong-fb');
+  document.getElementById('q-feedback-result').textContent = correct ? '✓ Correct' : '✗ Incorrect';
+  document.getElementById('q-feedback-note').textContent = q.note;
+
+  document.getElementById('q-score-live').textContent = `Score: ${quizScore}`;
+  document.getElementById('q-next-btn').style.display = 'inline-flex';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= QUIZ_QUESTIONS.length) {
+    initMatching();
+    show('matching');
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// MATCHING
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initMatching() {
+  matchPairs = shuffle(MATCH_PAIRS);
+  matchRightShuffled = shuffle(matchPairs.map((_, i) => i)); // shuffled indices into matchPairs
+  matchCorrect = 0;
+  matchResults = matchPairs.map(() => null); // null = unmatched
+  matchSelected = null;
+  renderMatching();
+}
+
+function renderMatching() {
+  const leftEl = document.getElementById('match-left');
+  const rightEl = document.getElementById('match-right');
+  leftEl.innerHTML = '';
+  rightEl.innerHTML = '';
+
+  matchPairs.forEach((pair, i) => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.dataset.idx = i;
+    div.innerHTML = `<strong>${pair.person}</strong><br><span style="font-size:10px;color:var(--text-faint);letter-spacing:0.1em;">${pair.role}</span>`;
+    const result = matchResults[i];
+    if (result === true)  div.classList.add('matched-ok');
+    if (result === false) div.classList.add('matched-err');
+    if (result !== null)  div.classList.add('disabled');
+    if (matchSelected === i && result === null) div.classList.add('selected');
+    if (result === null) div.onclick = () => selectLeft(i);
+    leftEl.appendChild(div);
+  });
+
+  matchRightShuffled.forEach((pairIdx, ri) => {
+    const pair = matchPairs[pairIdx];
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.dataset.pairIdx = pairIdx;
+    div.dataset.rightIdx = ri;
+    div.textContent = pair.position;
+
+    // Check if this right item has already been matched
+    const alreadyMatched = matchResults[pairIdx] !== null;
+    if (alreadyMatched) {
+      div.classList.add(matchResults[pairIdx] ? 'matched-ok' : 'matched-err');
+      div.classList.add('disabled');
+    } else {
+      div.onclick = () => selectRight(pairIdx);
+    }
+    rightEl.appendChild(div);
+  });
+
+  const remaining = matchResults.filter(r => r === null).length;
+  document.getElementById('match-status').textContent =
+    remaining > 0 ? (matchSelected !== null ? 'Now select their position →' : `${remaining} left to match`) : 'All matched!';
+
+  if (remaining === 0) {
+    document.getElementById('match-next-btn').style.display = 'inline-flex';
+  }
+}
+
+function selectLeft(i) {
+  if (matchResults[i] !== null) return;
+  matchSelected = (matchSelected === i) ? null : i;
+  renderMatching();
+}
+
+function selectRight(pairIdx) {
+  if (matchSelected === null) return;
+  if (matchResults[pairIdx] !== null) return;
+
+  const correct = matchSelected === pairIdx;
+  matchResults[matchSelected] = correct;
+  matchResults[pairIdx] = correct; // mark the right side too (same index since pairs align)
+  if (correct) matchCorrect++;
+  matchSelected = null;
+  renderMatching();
+}
+
+function goToTimeline() {
+  initTimeline();
+  show('timeline');
+}
+
+// ============================================================
+// TIMELINE
+// ============================================================
+function initTimeline() {
+  tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null);
+  tlChecked = false;
+  tlDragId = null;
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const slotsEl = document.getElementById('tl-slots');
+  const bankEl  = document.getElementById('tl-bank');
+  slotsEl.innerHTML = '';
+  bankEl.innerHTML  = '';
+
+  // Render slots
+  TIMELINE_EVENTS.forEach((_, slotIdx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'tl-drop-zone';
+    wrap.dataset.slot = slotIdx;
+
+    const label = document.createElement('span');
+    label.className = 'tl-slot-label';
+    label.textContent = `${slotIdx + 1}. ${TIMELINE_SLOT_DATES[slotIdx]}`;
+    wrap.appendChild(label);
+
+    const eventId = tlSlotContents[slotIdx];
+    if (eventId !== null) {
+      const ev = TIMELINE_EVENTS.find(e => e.id === eventId);
+      const card = document.createElement('div');
+      card.className = 'tl-card';
+      card.textContent = ev.text;
+      card.draggable = !tlChecked;
+      card.dataset.eventId = ev.id;
+      card.dataset.fromSlot = slotIdx;
+      if (!tlChecked) setupCardDrag(card);
+      if (tlChecked) {
+        const ok = ev.correctSlot === slotIdx;
+        wrap.classList.add(ok ? 'filled-ok' : 'filled-err');
+        card.style.color = ok ? '#8ad48a' : '#e08080';
+        card.style.borderColor = ok ? 'var(--success)' : 'var(--danger)';
+      }
+      wrap.appendChild(card);
+    } else {
+      const ph = document.createElement('span');
+      ph.style.cssText = 'font-size:11px; color:var(--text-faint); letter-spacing:0.1em;';
+      ph.textContent = 'Drop here';
+      wrap.appendChild(ph);
+    }
+
+    if (!tlChecked) setupSlotDrop(wrap);
+    slotsEl.appendChild(wrap);
+  });
+
+  // Render bank (events not yet placed)
+  const placed = new Set(tlSlotContents.filter(v => v !== null));
+  TIMELINE_EVENTS.forEach(ev => {
+    if (placed.has(ev.id)) return;
+    const card = document.createElement('div');
+    card.className = 'tl-card';
+    card.textContent = ev.text;
+    card.draggable = !tlChecked;
+    card.dataset.eventId = ev.id;
+    card.dataset.fromBank = '1';
+    if (!tlChecked) setupCardDrag(card);
+    bankEl.appendChild(card);
+  });
+
+  // Bank drop zone
+  if (!tlChecked) {
+    bankEl.ondragover = e => e.preventDefault();
+    bankEl.ondrop = e => {
+      e.preventDefault();
+      const fromSlot = parseInt(e.dataTransfer.getData('fromSlot'));
+      if (!isNaN(fromSlot)) {
+        tlSlotContents[fromSlot] = null;
+        renderTimeline();
+      }
+    };
+  }
+
+  // Status
+  const filled = tlSlotContents.filter(v => v !== null).length;
+  const total  = TIMELINE_EVENTS.length;
+  if (!tlChecked) {
+    document.getElementById('tl-status').textContent = `${filled} / ${total} placed`;
+    if (filled === total) {
+      document.getElementById('tl-next-btn').style.display = 'inline-flex';
+    } else {
+      document.getElementById('tl-next-btn').style.display = 'none';
+    }
+  } else {
+    document.getElementById('tl-status').textContent = `${tlCorrect} / ${total} correct`;
+    document.getElementById('tl-next-btn').style.display = 'inline-flex';
+  }
+}
+
+function setupCardDrag(card) {
+  card.addEventListener('dragstart', e => {
+    tlDragId = parseInt(card.dataset.eventId);
+    e.dataTransfer.setData('eventId', tlDragId);
+    if (card.dataset.fromSlot !== undefined) {
+      e.dataTransfer.setData('fromSlot', card.dataset.fromSlot);
+    }
+    setTimeout(() => card.classList.add('dragging'), 0);
+  });
+  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+}
+
+function setupSlotDrop(wrap) {
+  const slotIdx = parseInt(wrap.dataset.slot);
+  wrap.addEventListener('dragover', e => {
+    e.preventDefault();
+    wrap.classList.add('drag-over');
+  });
+  wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
+  wrap.addEventListener('drop', e => {
+    e.preventDefault();
+    wrap.classList.remove('drag-over');
+    const eventId  = parseInt(e.dataTransfer.getData('eventId'));
+    const fromSlot = e.dataTransfer.getData('fromSlot');
+
+    // Return old occupant to bank (it's auto-handled by null)
+    const displaced = tlSlotContents[slotIdx];
+
+    // Clear old slot
+    if (fromSlot !== '') {
+      tlSlotContents[parseInt(fromSlot)] = null;
+    }
+
+    // If there was something in this slot already, it goes back to bank
+    // (already handled — setting to null above means bank re-renders it)
+
+    // If displaced !== eventId, displaced goes back (render handles it)
+    tlSlotContents[slotIdx] = eventId;
+    renderTimeline();
+  });
+}
+
+function goToResults() {
+  if (!tlChecked) {
+    // Check answers
+    tlCorrect = 0;
+    TIMELINE_EVENTS.forEach((ev, slotIdx) => {
+      if (tlSlotContents.findIndex((id, si) => id === ev.id && si === ev.correctSlot) !== -1) tlCorrect++;
+    });
+    // Recount properly
+    tlCorrect = 0;
+    tlSlotContents.forEach((eventId, slotIdx) => {
+      if (eventId === null) return;
+      const ev = TIMELINE_EVENTS.find(e => e.id === eventId);
+      if (ev && ev.correctSlot === slotIdx) tlCorrect++;
+    });
+    tlChecked = true;
+    renderTimeline(); // show colors
+    // Change button label
+    document.getElementById('tl-next-btn').textContent = 'See Results →';
+    document.getElementById('tl-next-btn').onclick = showResults;
+    return;
+  }
+  showResults();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  const quizPts   = quizScore;          // 0-10
+  const matchPts  = matchCorrect;       // 0-6
+  const tlPts     = tlCorrect;          // 0-6
+  const total     = quizPts + matchPts + tlPts;
+  const maxTotal  = QUIZ_QUESTIONS.length + MATCH_PAIRS.length + TIMELINE_EVENTS.length;
+
+  document.getElementById('final-score').textContent  = total;
+  document.getElementById('final-out-of').textContent = `/ ${maxTotal} pts`;
+
+  const pct = total / maxTotal;
+  let grade = '';
+  if (pct >= 0.90) grade = 'CLASSIFICATION: TOP SECRET — Excellent recall';
+  else if (pct >= 0.75) grade = 'CLASSIFICATION: SECRET — Strong understanding';
+  else if (pct >= 0.55) grade = 'CLASSIFICATION: CONFIDENTIAL — Review recommended';
+  else grade = 'CLASSIFICATION: UNCLASSIFIED — Further study required';
+  document.getElementById('final-grade').textContent = grade;
+
+  const breakdown = document.getElementById('result-breakdown');
+  breakdown.innerHTML = '';
+  [
+    { label: 'Multiple Choice (10 questions)', score: quizPts,  max: 10 },
+    { label: 'People & Positions Matching',    score: matchPts, max: MATCH_PAIRS.length },
+    { label: 'Timeline Ordering',             score: tlPts,    max: TIMELINE_EVENTS.length },
+  ].forEach(row => {
+    const ok = row.score / row.max >= 0.6;
+    const div = document.createElement('div');
+    div.className = 'result-row ' + (ok ? 'ok' : 'bad');
+    div.innerHTML = `<span class="section-name">${row.label}</span><span class="section-score">${row.score} / ${row.max}</span>`;
+    breakdown.appendChild(div);
+  });
+
+  const quote = DEBRIEF_QUOTES[Math.floor(Math.random() * DEBRIEF_QUOTES.length)];
+  document.getElementById('debrief-quote').innerHTML =
+    `&ldquo;${quote.text}&rdquo;<cite>— ${quote.author}</cite>`;
+
+  show('results');
+}
+</script>
+</body>
+</html>
