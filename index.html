@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
       --text: #c8c5b8;
       --text-muted: #6a6860;
       --text-faint: #3a3835;
-      --primary: #c8a84b;     /* aged gold / declassified yellow */
+      --primary: #c8a84b;
       --primary-dim: #7a6428;
       --danger: #b84040;
       --danger-dim: #5a2020;
@@ -30,7 +30,6 @@
     }
 
     html { scroll-behavior: smooth; }
-
     body {
       min-height: 100dvh;
       background: var(--bg);
@@ -40,556 +39,391 @@
       line-height: 1.6;
       overflow-x: hidden;
     }
-
-    /* CRT scanline overlay */
     body::before {
       content: '';
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0,0,0,0.08) 2px,
-        rgba(0,0,0,0.08) 4px
-      );
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
       pointer-events: none;
       z-index: 9999;
     }
 
-    /* ---- LAYOUT ---- */
-    .screen {
-      display: none;
-      min-height: 100dvh;
-      padding: 2rem 1rem;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: fadeIn 0.4s ease;
-    }
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100dvh; padding: 2rem 1rem; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.4s ease; }
     .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .container { width: 100%; max-width: 740px; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    /* ── TYPOGRAPHY ── */
+    .label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); }
+    .title { font-family: var(--font-display); font-size: clamp(1.4rem,4vw,2.2rem); color: var(--primary); line-height: 1.2; letter-spacing: 0.05em; }
+    .subtitle { font-family: var(--font-display); font-size: clamp(1rem,2.5vw,1.3rem); color: var(--text); line-height: 1.3; }
+    p { color: var(--text-muted); max-width: 62ch; }
 
-    .container { width: 100%; max-width: 720px; }
+    /* ── DIVIDER ── */
+    .divider { display:flex; align-items:center; gap:1rem; margin:1.5rem 0; }
+    .divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
 
-    /* ---- TYPOGRAPHY ---- */
-    .label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
+    /* ── BUTTON ── */
+    .btn { display:inline-flex; align-items:center; gap:0.5rem; padding:0.6rem 1.4rem; font-family:var(--font-mono); font-size:12px; letter-spacing:0.15em; text-transform:uppercase; border:1px solid var(--primary-dim); background:transparent; color:var(--primary); cursor:pointer; border-radius:var(--radius); transition:background 150ms,border-color 150ms,color 150ms; }
+    .btn:hover { background:var(--primary-dim); border-color:var(--primary); color:#fff; }
+    .btn:active { transform:scale(0.98); }
+    .btn.btn-lg { padding:0.8rem 2rem; font-size:13px; }
+    .btn.btn-ghost { border-color:var(--border); color:var(--text-muted); }
+    .btn.btn-ghost:hover { background:var(--surface-2); color:var(--text); border-color:var(--text-muted); }
+    .btn.btn-danger { border-color:var(--danger-dim); color:#e06060; }
+    .btn.btn-danger:hover { background:var(--danger-dim); color:#fff; }
 
-    .title {
-      font-family: var(--font-display);
-      font-size: clamp(1.4rem, 4vw, 2.2rem);
-      color: var(--primary);
-      line-height: 1.2;
-      letter-spacing: 0.05em;
-    }
+    /* ── CARD ── */
+    .card { border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); padding:1.25rem; }
 
-    .subtitle {
-      font-family: var(--font-display);
-      font-size: clamp(1rem, 2.5vw, 1.3rem);
-      color: var(--text);
-      line-height: 1.3;
-    }
+    /* ── STAMP ── */
+    .stamp { display:inline-block; border:3px solid var(--danger); color:var(--danger); font-family:var(--font-display); font-size:1.1rem; letter-spacing:0.25em; padding:0.3rem 0.8rem; transform:rotate(-4deg); opacity:0.85; }
 
-    p { color: var(--text-muted); max-width: 60ch; }
+    /* ── PROGRESS ── */
+    .progress-wrap { width:100%; height:4px; background:var(--surface-2); border-radius:2px; overflow:hidden; margin-bottom:1rem; }
+    .progress-fill { height:100%; background:var(--primary); transition:width 0.5s ease; }
 
-    /* ---- DIVIDER ---- */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin: 1.5rem 0;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
+    /* ════════════════════════════════════════════
+       SCREEN 1 — INTRO
+    ════════════════════════════════════════════ */
+    #intro { text-align:center; }
+    .activity-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0.75rem; margin:1.5rem 0; text-align:left; }
+    .activity-card { border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); padding:1rem; }
+    .activity-card .ac-num { font-family:var(--font-display); font-size:1.5rem; color:var(--primary); line-height:1; margin-bottom:0.3rem; }
+    .activity-card .ac-title { font-family:var(--font-display); font-size:0.85rem; color:var(--text); margin-bottom:0.3rem; }
+    .activity-card .ac-desc { font-size:11px; color:var(--text-muted); line-height:1.5; }
 
-    /* ---- BUTTON ---- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 1.4rem;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      border: 1px solid var(--primary-dim);
-      background: transparent;
-      color: var(--primary);
-      cursor: pointer;
-      border-radius: var(--radius);
-      transition: background 150ms, border-color 150ms, color 150ms;
-    }
-    .btn:hover { background: var(--primary-dim); border-color: var(--primary); color: #fff; }
-    .btn:active { transform: scale(0.98); }
-    .btn.btn-lg { padding: 0.8rem 2rem; font-size: 13px; }
-    .btn.btn-ghost { border-color: var(--border); color: var(--text-muted); }
-    .btn.btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: var(--text-muted); }
+    /* ════════════════════════════════════════════
+       SCREEN 2 — TENSION METER SIMULATOR
+    ════════════════════════════════════════════ */
+    #tension-sim { justify-content:flex-start; padding-top:2.5rem; }
 
-    /* ---- CARD ---- */
-    .card {
+    .tension-display {
+      margin: 1rem 0;
+      padding: 1rem;
       border: 1px solid var(--border);
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 1.25rem;
     }
-
-    /* ---- BADGE ---- */
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      border-radius: var(--radius);
-      font-family: var(--font-mono);
-    }
-    .badge-gold { background: rgba(200,168,75,0.15); color: var(--primary); border: 1px solid var(--primary-dim); }
-    .badge-red  { background: rgba(184,64,64,0.15);  color: #e06060;         border: 1px solid var(--danger-dim); }
-    .badge-green{ background: rgba(74,140,74,0.15);  color: #6abf6a;         border: 1px solid var(--success-dim); }
-
-    /* ---- PROGRESS BAR ---- */
-    .progress-bar-wrap {
+    .tension-bar-wrap {
       width: 100%;
-      height: 4px;
+      height: 20px;
       background: var(--surface-2);
       border-radius: 2px;
       overflow: hidden;
+      margin: 0.5rem 0;
+      border: 1px solid var(--border);
     }
-    .progress-bar-fill {
+    .tension-bar-fill {
       height: 100%;
-      background: var(--primary);
-      transition: width 0.4s ease;
+      transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1), background 0.6s ease;
+      border-radius: 1px;
     }
+    .tension-label-row { display:flex; justify-content:space-between; align-items:center; }
+    .tension-val { font-family:var(--font-display); font-size:1.4rem; }
+    .tension-status { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; }
 
-    /* ==================== INTRO SCREEN ==================== */
-    #intro { text-align: center; }
-    #intro .stamp {
-      display: inline-block;
-      border: 3px solid var(--danger);
-      color: var(--danger);
-      font-family: var(--font-display);
-      font-size: 1.1rem;
-      letter-spacing: 0.25em;
-      padding: 0.3rem 0.8rem;
-      transform: rotate(-4deg);
-      margin-bottom: 2rem;
-      opacity: 0.85;
-    }
-    #intro .fact-list {
-      text-align: left;
-      list-style: none;
-      margin: 1.5rem 0;
-      display: grid;
-      gap: 0.75rem;
-    }
-    #intro .fact-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    #intro .fact-list li .bullet {
-      color: var(--primary);
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    /* ==================== QUIZ SCREEN ==================== */
-    #quiz { justify-content: flex-start; padding-top: 3rem; }
-
-    .quiz-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .q-number {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--text-muted);
-    }
-
-    .q-text {
-      font-family: var(--font-display);
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      color: var(--text);
-      line-height: 1.4;
-      margin: 1.25rem 0 1.5rem;
-    }
-
-    .options-grid {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      padding: 0.85rem 1rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.5;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: border-color 150ms, background 150ms;
-      display: flex;
-      gap: 0.75rem;
-      align-items: flex-start;
-    }
-    .option-btn:hover:not(:disabled) { border-color: var(--primary-dim); background: var(--surface-2); }
-    .option-btn:disabled { cursor: default; }
-    .option-btn.correct  { border-color: var(--success); background: rgba(74,140,74,0.12); color: #8ad48a; }
-    .option-btn.wrong    { border-color: var(--danger);  background: rgba(184,64,64,0.12);  color: #e08080; }
-    .option-btn.reveal   { border-color: var(--primary-dim); background: rgba(200,168,75,0.08); color: var(--primary); }
-
-    .option-key {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: bold;
-      min-width: 18px;
-      margin-top: 1px;
-      flex-shrink: 0;
-    }
-
-    .feedback-box {
-      margin-top: 1.25rem;
-      padding: 1rem;
-      border-left: 2px solid var(--primary);
-      background: rgba(200,168,75,0.06);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.6;
-      border-radius: 0 var(--radius) var(--radius) 0;
-      display: none;
-    }
-    .feedback-box.show { display: block; animation: fadeIn 0.3s ease; }
-    .feedback-box .feedback-result {
-      font-family: var(--font-display);
-      font-size: 13px;
-      margin-bottom: 0.4rem;
-    }
-    .feedback-box.correct-fb { border-left-color: var(--success); background: rgba(74,140,74,0.06); }
-    .feedback-box.correct-fb .feedback-result { color: #6abf6a; }
-    .feedback-box.wrong-fb   { border-left-color: var(--danger);  background: rgba(184,64,64,0.06); }
-    .feedback-box.wrong-fb .feedback-result   { color: #e06060; }
-
-    .quiz-nav {
-      margin-top: 1.5rem;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    /* ==================== MATCHING SCREEN ==================== */
-    #matching { justify-content: flex-start; padding-top: 3rem; }
-
-    .match-instructions {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 1.25rem;
-    }
-
-    .match-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    @media (max-width: 520px) {
-      .match-columns { grid-template-columns: 1fr; }
-    }
-
-    .match-col-label {
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: var(--text-faint);
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-
-    .match-item {
-      padding: 0.6rem 0.85rem;
+    .scenario-card {
       border: 1px solid var(--border);
       background: var(--surface);
       border-radius: var(--radius);
-      font-size: 12px;
-      cursor: pointer;
-      margin-bottom: 0.5rem;
-      transition: border-color 150ms, background 150ms;
-      user-select: none;
-      line-height: 1.4;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
     }
-    .match-item.selected   { border-color: var(--primary); background: rgba(200,168,75,0.1); color: var(--primary); }
-    .match-item.matched-ok { border-color: var(--success); background: rgba(74,140,74,0.1);  color: #8ad48a; cursor: default; }
-    .match-item.matched-err{ border-color: var(--danger);  background: rgba(184,64,64,0.1);  color: #e08080; cursor: default; }
-    .match-item.disabled   { opacity: 0.35; cursor: default; }
-    .match-item:hover:not(.matched-ok):not(.matched-err):not(.disabled):not(.selected) {
-      border-color: var(--text-muted);
-      background: var(--surface-2);
+    .scenario-date { font-size:10px; letter-spacing:0.2em; color:var(--primary); text-transform:uppercase; margin-bottom:0.4rem; }
+    .scenario-text { font-family:var(--font-display); font-size:1rem; color:var(--text); line-height:1.4; margin-bottom:1rem; }
+    .scenario-choices { display:grid; gap:0.6rem; }
+    .choice-btn {
+      width:100%; text-align:left; padding:0.7rem 0.9rem;
+      border:1px solid var(--border); background:var(--surface-2);
+      color:var(--text); font-family:var(--font-mono); font-size:12px;
+      line-height:1.4; border-radius:var(--radius); cursor:pointer;
+      transition:border-color 150ms, background 150ms;
+      display:flex; gap:0.75rem; align-items:flex-start;
     }
+    .choice-btn:hover:not(:disabled) { border-color:var(--primary-dim); background:#1e1c15; }
+    .choice-btn:disabled { cursor:default; }
+    .choice-btn.chose-this { border-color:var(--primary); background:rgba(200,168,75,0.1); color:var(--primary); }
+    .choice-btn.real-choice { border-color:var(--success); background:rgba(74,140,74,0.1); color:#8ad48a; }
+    .choice-btn.real-choice.chose-this { border-color:var(--success); }
+    .choice-btn.bad-chose { border-color:var(--danger); background:rgba(184,64,64,0.1); color:#e08080; }
 
-    .match-score-row {
-      margin-top: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+    .sim-feedback {
+      margin-top:0.75rem; padding:0.85rem 1rem;
+      border-left:2px solid var(--primary); background:rgba(200,168,75,0.05);
+      font-size:12px; color:var(--text-muted); line-height:1.6;
+      display:none; animation:fadeIn 0.3s ease;
     }
+    .sim-feedback.show { display:block; }
+    .sim-feedback.good { border-left-color:var(--success); background:rgba(74,140,74,0.05); }
+    .sim-feedback.bad  { border-left-color:var(--danger);  background:rgba(184,64,64,0.05); }
 
-    /* ==================== TIMELINE SCREEN ==================== */
-    #timeline { justify-content: flex-start; padding-top: 3rem; }
+    .sim-nav { margin-top:1rem; display:flex; justify-content:flex-end; }
 
-    .tl-instructions {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 1.25rem;
-    }
+    /* tension shake animation */
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+    .shake { animation:shake 0.3s ease; }
+    @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(74,140,74,0)} 50%{box-shadow:0 0 0 6px rgba(74,140,74,0.2)} }
+    .pulse-g { animation:pulse-green 0.5s ease; }
 
-    .tl-drop-zone {
-      min-height: 48px;
-      border: 1px dashed var(--border);
+    /* ════════════════════════════════════════════
+       SCREEN 3 — DECODE THE TELEGRAM
+    ════════════════════════════════════════════ */
+    #telegram { justify-content:flex-start; padding-top:2.5rem; }
+
+    .telegram-paper {
+      background: #0e0d09;
+      border: 1px solid #3a3628;
       border-radius: var(--radius);
-      padding: 0.4rem;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: border-color 150ms, background 150ms;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
       position: relative;
     }
-    .tl-drop-zone.drag-over { border-color: var(--primary); background: rgba(200,168,75,0.06); }
-    .tl-drop-zone.filled-ok  { border-color: var(--success); border-style: solid; }
-    .tl-drop-zone.filled-err { border-color: var(--danger);  border-style: solid; }
-
-    .tl-slot-label {
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      color: var(--text-faint);
-      text-transform: uppercase;
-      min-width: 80px;
-      flex-shrink: 0;
+    .telegram-paper::before {
+      content: 'TOP SECRET — EYES ONLY';
+      position: absolute; top: 0.5rem; right: 0.75rem;
+      font-size: 9px; letter-spacing: 0.2em; color: var(--danger); opacity: 0.5;
+    }
+    .telegram-header {
+      font-size: 10px; letter-spacing: 0.2em; color: var(--text-faint);
+      border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem;
+    }
+    .telegram-body {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 2;
     }
 
-    .tl-card {
-      padding: 0.4rem 0.8rem;
+    .blank {
+      display: inline-block;
+      border-bottom: 2px solid var(--primary-dim);
+      min-width: 100px;
+      cursor: pointer;
+      transition: border-color 200ms;
+      vertical-align: bottom;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      padding: 0 4px;
+      position: relative;
+    }
+    .blank:hover { border-color: var(--primary); }
+    .blank.filled-ok { border-color: var(--success); color: #8ad48a; }
+    .blank.filled-err { border-color: var(--danger); color: #e08080; }
+    .blank.active { border-color: var(--primary); background: rgba(200,168,75,0.08); }
+
+    .word-bank {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      min-height: 52px;
+    }
+    .word-chip {
+      padding: 0.3rem 0.75rem;
       border: 1px solid var(--border);
       background: var(--surface-2);
       border-radius: var(--radius);
-      font-size: 12px;
-      cursor: grab;
-      user-select: none;
-      transition: border-color 150ms;
-    }
-    .tl-card:active { cursor: grabbing; }
-    .tl-card.dragging { opacity: 0.4; }
-
-    .tl-bank {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      min-height: 60px;
-    }
-
-    /* ==================== RESULTS SCREEN ==================== */
-    #results { text-align: center; }
-
-    .score-circle {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      border: 3px solid var(--primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 1.5rem auto;
-      background: rgba(200,168,75,0.08);
-    }
-    .score-circle .big-num {
-      font-family: var(--font-display);
-      font-size: 2.2rem;
-      color: var(--primary);
-      line-height: 1;
-    }
-    .score-circle .out-of {
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      color: var(--text-muted);
-    }
-
-    .result-breakdown {
-      text-align: left;
-      margin: 1.5rem 0;
-      display: grid;
-      gap: 0.75rem;
-    }
-    .result-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.6rem 0.85rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius);
-      font-size: 12px;
-    }
-    .result-row .section-name { color: var(--text-muted); }
-    .result-row .section-score { font-family: var(--font-display); font-size: 14px; }
-    .result-row.ok  .section-score { color: #6abf6a; }
-    .result-row.bad .section-score { color: #e06060; }
-
-    .debrief-quote {
-      border-left: 2px solid var(--primary-dim);
-      padding: 0.75rem 1rem;
-      margin: 1.5rem 0;
       font-family: var(--font-display);
       font-size: 13px;
-      color: var(--text-muted);
-      font-style: italic;
-      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms, background 150ms;
+      user-select: none;
     }
-    .debrief-quote cite {
-      display: block;
-      font-size: 11px;
-      margin-top: 0.5rem;
-      color: var(--text-faint);
-      font-style: normal;
-      letter-spacing: 0.1em;
-    }
+    .word-chip:hover { border-color: var(--primary-dim); background: #1e1c15; }
+    .word-chip.used { opacity: 0.25; cursor: default; pointer-events: none; }
+    .word-chip.selected { border-color: var(--primary); background: rgba(200,168,75,0.12); color: var(--primary); }
 
-    .results-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 1.5rem;
-    }
+    .tg-score { font-family:var(--font-display); font-size:1rem; color:var(--primary); }
+    .tg-nav { margin-top:1rem; display:flex; justify-content:space-between; align-items:center; }
 
-    /* ---- misc ---- */
-    .gap-1 { gap: 0.25rem; }
-    .flex { display: flex; }
-    .items-center { align-items: center; }
-    .justify-between { justify-content: space-between; }
-    .mt-1 { margin-top: 0.25rem; }
-    .mt-2 { margin-top: 0.5rem; }
-    .mt-3 { margin-top: 0.75rem; }
-    .mt-4 { margin-top: 1rem; }
-    .mb-2 { margin-bottom: 0.5rem; }
-    .mb-3 { margin-bottom: 0.75rem; }
-    .text-center { text-align: center; }
+    /* ════════════════════════════════════════════
+       SCREEN 4 — MATCHING
+    ════════════════════════════════════════════ */
+    #matching { justify-content:flex-start; padding-top:2.5rem; }
+    .match-columns { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media(max-width:520px){ .match-columns{grid-template-columns:1fr;} }
+    .match-col-label { font-size:10px; letter-spacing:0.2em; color:var(--text-faint); text-transform:uppercase; margin-bottom:0.5rem; }
+    .match-item { padding:0.65rem 0.9rem; border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); font-size:12px; cursor:pointer; margin-bottom:0.5rem; transition:border-color 150ms,background 150ms; user-select:none; line-height:1.4; }
+    .match-item.selected   { border-color:var(--primary); background:rgba(200,168,75,0.1); color:var(--primary); }
+    .match-item.matched-ok { border-color:var(--success); background:rgba(74,140,74,0.1); color:#8ad48a; cursor:default; }
+    .match-item.matched-err{ border-color:var(--danger); background:rgba(184,64,64,0.1); color:#e08080; cursor:default; }
+    .match-item.disabled   { opacity:0.3; cursor:default; }
+    .match-item:hover:not(.matched-ok):not(.matched-err):not(.disabled):not(.selected){ border-color:var(--text-muted); background:var(--surface-2); }
+    .match-footer { margin-top:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+
+    /* ════════════════════════════════════════════
+       SCREEN 5 — TIMELINE
+    ════════════════════════════════════════════ */
+    #timeline { justify-content:flex-start; padding-top:2.5rem; }
+    .tl-drop-zone { min-height:50px; border:1px dashed var(--border); border-radius:var(--radius); padding:0.4rem; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.6rem; transition:border-color 150ms,background 150ms; }
+    .tl-drop-zone.drag-over { border-color:var(--primary); background:rgba(200,168,75,0.06); }
+    .tl-drop-zone.filled-ok { border-color:var(--success); border-style:solid; }
+    .tl-drop-zone.filled-err{ border-color:var(--danger); border-style:solid; }
+    .tl-slot-label { font-size:10px; letter-spacing:0.12em; color:var(--text-faint); text-transform:uppercase; min-width:72px; flex-shrink:0; }
+    .tl-card { padding:0.35rem 0.75rem; border:1px solid var(--border); background:var(--surface-2); border-radius:var(--radius); font-size:12px; cursor:grab; user-select:none; transition:border-color 150ms; line-height:1.4; }
+    .tl-card:active { cursor:grabbing; }
+    .tl-card.dragging { opacity:0.35; }
+    .tl-bank { display:flex; flex-wrap:wrap; gap:0.5rem; padding:0.75rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); min-height:60px; }
+    .tl-footer { margin-top:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+
+    /* ════════════════════════════════════════════
+       SCREEN 6 — RESULTS
+    ════════════════════════════════════════════ */
+    #results { text-align:center; }
+    .score-ring { width:120px; height:120px; border-radius:50%; border:3px solid var(--primary); display:flex; flex-direction:column; align-items:center; justify-content:center; margin:1.5rem auto; background:rgba(200,168,75,0.07); }
+    .score-ring .big-num { font-family:var(--font-display); font-size:2.4rem; color:var(--primary); line-height:1; }
+    .score-ring .out-of { font-size:10px; letter-spacing:0.15em; color:var(--text-muted); }
+    .result-rows { text-align:left; margin:1.5rem 0; display:grid; gap:0.6rem; }
+    .result-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:1rem; padding:0.6rem 0.85rem; border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); font-size:12px; }
+    .result-row .rr-label { color:var(--text-muted); }
+    .result-row .rr-score { font-family:var(--font-display); font-size:14px; }
+    .result-row.ok  .rr-score { color:#6abf6a; }
+    .result-row.bad .rr-score { color:#e06060; }
+    .debrief-quote { border-left:2px solid var(--primary-dim); padding:0.75rem 1rem; margin:1.5rem 0; font-family:var(--font-display); font-size:13px; color:var(--text-muted); font-style:italic; text-align:left; }
+    .debrief-quote cite { display:block; font-size:11px; margin-top:0.4rem; color:var(--text-faint); font-style:normal; letter-spacing:0.1em; }
+    .results-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem; }
+
+    /* ── utils ── */
+    .mt-1{margin-top:0.25rem} .mt-2{margin-top:0.5rem} .mt-3{margin-top:0.75rem} .mt-4{margin-top:1rem}
+    .mb-2{margin-bottom:0.5rem} .mb-3{margin-bottom:0.75rem}
+    .text-center{text-align:center} .flex{display:flex} .items-center{align-items:center} .justify-between{justify-content:space-between}
   </style>
 </head>
 <body>
 
-<!-- ============================================================
-     SCREEN 1: INTRO
-============================================================ -->
+<!-- ════════════════════════ INTRO ════════════════════════ -->
 <div id="intro" class="screen active">
   <div class="container">
-    <div class="stamp">DECLASSIFIED</div>
-
-    <div class="label mb-2">Post-Lesson Review Activity</div>
-    <h1 class="title mb-3">Cuban Missile Crisis</h1>
-    <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:13px;">
-      You've learned about the 13 most dangerous days in human history. Now test what you remember.
-    </p>
-
-    <div class="divider"><span class="label">What's Inside</span></div>
-
-    <ul class="fact-list">
-      <li>
-        <span class="bullet">▸</span>
-        <span><strong style="color:var(--text)">10 Multiple-Choice Questions</strong> — key decisions, people, dates, and outcomes</span>
-      </li>
-      <li>
-        <span class="bullet">▸</span>
-        <span><strong style="color:var(--text)">People & Roles Matching</strong> — match advisors and leaders to what they argued</span>
-      </li>
-      <li>
-        <span class="bullet">▸</span>
-        <span><strong style="color:var(--text)">Timeline Ordering</strong> — drag the major events into the correct sequence</span>
-      </li>
-    </ul>
-
-    <div class="divider"></div>
-
-    <div class="text-center mt-4">
-      <button class="btn btn-lg" onclick="startActivity()">
-        ▶ &nbsp;BEGIN DEBRIEF
-      </button>
-    </div>
-  </div>
-</div>
-
-
-<!-- ============================================================
-     SCREEN 2: QUIZ
-============================================================ -->
-<div id="quiz" class="screen">
-  <div class="container">
-    <div class="quiz-header">
-      <span class="q-number" id="q-counter">QUESTION 1 / 10</span>
-      <span class="badge badge-gold" id="q-score-live">Score: 0</span>
-    </div>
-    <div class="progress-bar-wrap mb-3">
-      <div class="progress-bar-fill" id="q-progress" style="width:10%"></div>
+    <div style="text-align:center; margin-bottom:2rem;">
+      <div class="stamp" style="margin-bottom:1.5rem;">DECLASSIFIED</div>
+      <div class="label mb-2">Post-Lesson Review</div>
+      <h1 class="title mb-3">Cuban Missile Crisis</h1>
+      <p style="font-size:13px; margin:0 auto 1.5rem;">
+        You've lived through the lesson. Now step into it. Four activities test whether you
+        really understood the 13 most dangerous days in human history.
+      </p>
     </div>
 
-    <div class="card">
-      <div class="label" id="q-round-tag">ROUND 1 — OCT 14</div>
-      <div class="q-text" id="q-text"></div>
-      <div class="options-grid" id="q-options"></div>
-      <div class="feedback-box" id="q-feedback">
-        <div class="feedback-result" id="q-feedback-result"></div>
-        <span id="q-feedback-note"></span>
+    <div class="activity-cards">
+      <div class="activity-card">
+        <div class="ac-num">01</div>
+        <div class="ac-title">Tension Simulator</div>
+        <div class="ac-desc">Play Kennedy. Make the real decisions — watch tension rise or fall with every choice.</div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-num">02</div>
+        <div class="ac-title">Decode the Telegram</div>
+        <div class="ac-desc">Classified intel with missing words. Drag the right terms into the blanks.</div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-num">03</div>
+        <div class="ac-title">Who Said That?</div>
+        <div class="ac-desc">Match advisors and leaders to what they actually said during the crisis.</div>
+      </div>
+      <div class="activity-card">
+        <div class="ac-num">04</div>
+        <div class="ac-title">Timeline Reconstruction</div>
+        <div class="ac-desc">Drag the major events into the correct chronological order.</div>
       </div>
     </div>
 
-    <div class="quiz-nav">
-      <button class="btn" id="q-next-btn" onclick="nextQuestion()" style="display:none">
-        Next →
-      </button>
+    <div class="divider"></div>
+    <div class="text-center">
+      <button class="btn btn-lg" onclick="startSim()">▶ &nbsp;Begin Debrief</button>
     </div>
   </div>
 </div>
 
 
-<!-- ============================================================
-     SCREEN 3: MATCHING
-============================================================ -->
+<!-- ════════════════════════ TENSION SIMULATOR ════════════════════════ -->
+<div id="tension-sim" class="screen">
+  <div class="container">
+    <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <div class="label">Activity 1 of 4</div>
+        <div class="subtitle mt-1">Tension Simulator</div>
+      </div>
+      <span class="label" id="sim-step-label">SCENARIO 1 / 5</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="sim-progress" style="width:20%"></div>
+    </div>
+
+    <!-- Tension bar -->
+    <div class="tension-display">
+      <div class="tension-label-row mb-2">
+        <span class="label">Nuclear Tension Level</span>
+        <span class="tension-val" id="sim-tension-val" style="color:#c8a84b">35</span>
+      </div>
+      <div class="tension-bar-wrap" id="sim-bar-wrap">
+        <div class="tension-bar-fill" id="sim-bar" style="width:35%; background:#c8a84b;"></div>
+      </div>
+      <div class="tension-label-row mt-1">
+        <span style="font-size:10px;color:var(--text-faint);">PEACE</span>
+        <span class="tension-status" id="sim-status-text">ELEVATED CONCERN</span>
+        <span style="font-size:10px;color:var(--text-faint);">NUCLEAR WAR</span>
+      </div>
+    </div>
+
+    <!-- Scenario -->
+    <div class="scenario-card" id="sim-scenario-card">
+      <div class="scenario-date" id="sim-date"></div>
+      <div class="scenario-text" id="sim-text"></div>
+      <div class="scenario-choices" id="sim-choices"></div>
+      <div class="sim-feedback" id="sim-feedback"></div>
+    </div>
+
+    <div class="sim-nav">
+      <button class="btn" id="sim-next-btn" onclick="simNext()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ DECODE TELEGRAM ════════════════════════ -->
+<div id="telegram" class="screen">
+  <div class="container">
+    <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <div class="label">Activity 2 of 4</div>
+        <div class="subtitle mt-1">Decode the Telegram</div>
+      </div>
+      <span class="label" id="tg-step-label">DOCUMENT 1 / 3</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="tg-progress" style="width:33%"></div>
+    </div>
+
+    <p style="font-size:12px; margin-bottom:1rem;">
+      Select a word from the bank, then click a blank to fill it in. Complete all blanks to continue.
+    </p>
+
+    <div class="word-bank" id="tg-bank"></div>
+
+    <div class="telegram-paper">
+      <div class="telegram-header" id="tg-header"></div>
+      <div class="telegram-body" id="tg-body"></div>
+    </div>
+
+    <div class="tg-nav">
+      <span class="tg-score" id="tg-score-label"></span>
+      <button class="btn" id="tg-next-btn" onclick="tgNext()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════ MATCHING ════════════════════════ -->
 <div id="matching" class="screen">
   <div class="container">
-    <div class="label mb-2">Part 2 of 3</div>
-    <div class="subtitle mb-2">People & Positions</div>
-    <p class="match-instructions">
-      Select a person on the left, then select the statement that matches their position during the crisis.
+    <div class="label mb-2">Activity 3 of 4</div>
+    <div class="subtitle mb-2">Who Said That?</div>
+    <p style="font-size:12px; margin-bottom:1.25rem;">
+      Select a person on the left, then select the quote or action that matches them.
     </p>
 
     <div class="match-columns">
@@ -598,638 +432,658 @@
         <div id="match-left"></div>
       </div>
       <div>
-        <div class="match-col-label">Their Position</div>
+        <div class="match-col-label">Their Words / Action</div>
         <div id="match-right"></div>
       </div>
     </div>
 
-    <div class="match-score-row">
+    <div class="match-footer">
       <span class="label" id="match-status">Select a person to begin</span>
-      <button class="btn" id="match-next-btn" onclick="goToTimeline()" style="display:none">
-        Continue →
-      </button>
+      <button class="btn" id="match-next-btn" onclick="goToTimeline()" style="display:none">Continue →</button>
     </div>
   </div>
 </div>
 
 
-<!-- ============================================================
-     SCREEN 4: TIMELINE
-============================================================ -->
+<!-- ════════════════════════ TIMELINE ════════════════════════ -->
 <div id="timeline" class="screen">
   <div class="container">
-    <div class="label mb-2">Part 3 of 3</div>
-    <div class="subtitle mb-2">Order of Events</div>
-    <p class="tl-instructions">
-      Drag each event from the bank into the correct numbered slot. Slots are ordered earliest (1) to latest (6).
+    <div class="label mb-2">Activity 4 of 4</div>
+    <div class="subtitle mb-2">Timeline Reconstruction</div>
+    <p style="font-size:12px; margin-bottom:1.25rem;">
+      Drag each event from the bank into the correct numbered slot — earliest to latest.
     </p>
 
     <div id="tl-slots" style="margin-bottom:1rem;"></div>
-
     <div class="label" style="margin-bottom:0.4rem;">Event Bank</div>
     <div class="tl-bank" id="tl-bank"></div>
 
-    <div class="match-score-row" style="margin-top:1rem;">
+    <div class="tl-footer">
       <span class="label" id="tl-status">Drag events to the slots above</span>
-      <button class="btn" id="tl-next-btn" onclick="goToResults()" style="display:none">
-        See Results →
-      </button>
+      <button class="btn" id="tl-next-btn" onclick="checkTimeline()" style="display:none">Check Answers →</button>
     </div>
   </div>
 </div>
 
 
-<!-- ============================================================
-     SCREEN 5: RESULTS
-============================================================ -->
+<!-- ════════════════════════ RESULTS ════════════════════════ -->
 <div id="results" class="screen">
   <div class="container">
-    <div class="stamp" style="display:inline-block; transform:rotate(3deg);">DEBRIEFED</div>
+    <div style="text-align:center;">
+      <div class="stamp" style="transform:rotate(3deg);">DEBRIEFED</div>
+      <h2 class="title mt-3">Mission Complete</h2>
+    </div>
 
-    <h2 class="title" style="margin-top:1rem;">Mission Complete</h2>
-    <div class="score-circle">
+    <div class="score-ring">
       <span class="big-num" id="final-score">0</span>
       <span class="out-of" id="final-out-of">/ 0 pts</span>
     </div>
 
-    <div class="label mb-2 text-center" id="final-grade"></div>
-
-    <div class="result-breakdown" id="result-breakdown"></div>
-
+    <div class="label text-center mb-3" id="final-grade"></div>
+    <div class="result-rows" id="result-rows"></div>
     <div class="debrief-quote" id="debrief-quote"></div>
 
-    <div class="results-actions">
-      <button class="btn btn-ghost" onclick="restartActivity()">↺ &nbsp;Try Again</button>
+    <div class="results-btns">
+      <button class="btn btn-ghost" onclick="restartAll()">↺ &nbsp;Try Again</button>
     </div>
   </div>
 </div>
 
 
 <script>
-// ============================================================
+// ═══════════════════════════════════════════════
 // DATA
-// ============================================================
+// ═══════════════════════════════════════════════
 
-const QUIZ_QUESTIONS = [
+/* ── TENSION SIMULATOR ── */
+const SIM_SCENARIOS = [
   {
-    tag: "OCT 14, 1962 — DISCOVERY",
-    q: "How did the United States first discover Soviet missiles in Cuba?",
-    options: [
-      "A CIA informant inside the Kremlin sent a telegram",
-      "A U-2 spy plane returned with photographic evidence",
-      "Cuba's foreign minister accidentally leaked the information",
-      "The Soviets announced the missiles in a Radio Moscow broadcast"
-    ],
-    correct: 1,
-    note: "On October 14, 1962, a U-2 reconnaissance aircraft photographed Soviet missile installations under construction in western Cuba. The images reached President Kennedy two days later."
+    date: "October 14, 1962",
+    text: "U-2 spy photographs reveal Soviet nuclear missile sites under construction in Cuba. The missiles could reach Washington in under 13 minutes. Your advisors are split. What do you do first?",
+    choices: [
+      { text: "Launch immediate airstrikes — destroy the sites before they're operational", tensionDelta: +28, isKennedy: false, feedback: "LeMay pushed hard for this. But airstrikes would have killed Soviet technicians and triggered immediate retaliation. Unknown to the US, several hidden missiles would have survived." },
+      { text: "Establish a naval quarantine — stop Soviet ships from delivering more weapons", tensionDelta: +8, isKennedy: true, feedback: "This is what Kennedy chose. Called a 'quarantine' rather than 'blockade' because a blockade is legally an act of war. It showed strength while leaving room for diplomacy." },
+      { text: "Order a full ground invasion of Cuba with 250,000 troops", tensionDelta: +35, isKennedy: false, feedback: "An invasion was being prepared as a contingency. Unknown to the US, 42,000 Soviet troops with tactical nuclear weapons were already in Cuba, authorized to use them against an invasion." },
+    ]
   },
   {
-    tag: "THE OPTIONS — EXCOMM",
-    q: "What did Kennedy ultimately choose as his first response to the missiles?",
-    options: [
-      "Immediate airstrikes to destroy the missile sites",
-      "A full-scale ground invasion of Cuba",
-      "A naval quarantine (blockade) around Cuba",
-      "Secret back-channel diplomacy with no public action"
-    ],
-    correct: 2,
-    note: "Kennedy chose a naval quarantine — deliberately called a 'quarantine' rather than 'blockade' because a blockade is technically an act of war under international law."
+    date: "October 22, 1962",
+    text: "Soviet cargo ships are steaming toward your naval blockade line. Soviet submarines are escorting them. The world holds its breath. How do you handle the confrontation?",
+    choices: [
+      { text: "Fire warning shots across the bow of the lead Soviet ship", tensionDelta: +28, isKennedy: false, feedback: "Warning shots were seriously discussed but rejected. Any shots fired could trigger an uncontrollable chain reaction — especially with nuclear-armed submarines nearby." },
+      { text: "Pull the blockade line 300 miles closer — give Soviet ships more time to turn back", tensionDelta: -6, isKennedy: true, feedback: "Kennedy did this exactly. Buying Khrushchev more time to turn back was more important than appearing strong. Dean Rusk said: 'We're eyeball to eyeball, and I think the other fellow just blinked.'" },
+      { text: "Let all Soviet ships through — show goodwill and negotiate later", tensionDelta: +18, isKennedy: false, feedback: "Letting ships through would have been seen as weakness and capitulation — hardliners in both countries would have pushed for escalation, not negotiation." },
+    ]
   },
   {
-    tag: "KEY PEOPLE — ADVISORS",
-    q: "Which advisor most strongly urged immediate airstrikes, arguing every hour of delay put American cities at risk?",
-    options: [
-      "Robert Kennedy",
-      "Dean Rusk",
-      "Robert McNamara",
-      "General Curtis LeMay"
-    ],
-    correct: 3,
-    note: "Gen. Curtis LeMay, Air Force Chief of Staff, pushed aggressively for bombing throughout the crisis. He later called Kennedy's blockade 'almost as bad as the appeasement at Munich.'"
+    date: "October 25, 1962",
+    text: "The UN Security Council is in emergency session. Soviet Ambassador Zorin publicly denies there are any missiles in Cuba. The whole world is watching.",
+    choices: [
+      { text: "Instruct Stevenson to present the spy photos and demand Zorin answer — yes or no", tensionDelta: +8, isKennedy: true, feedback: "One of the most famous moments in UN history. Stevenson said he'd wait for Zorin's answer 'until hell freezes over' and showed the photographs. World opinion shifted sharply toward the US." },
+      { text: "Stay quiet at the UN and continue secret negotiations only", tensionDelta: +12, isKennedy: false, feedback: "Public transparency was important — it built international support and put pressure on the Soviets. Silence would have let Khrushchev claim the whole thing was American propaganda." },
+      { text: "Walk out of the UN session to protest Soviet lies", tensionDelta: +20, isKennedy: false, feedback: "Walking out would have damaged US credibility and made it harder to build the international coalition Kennedy needed to justify the quarantine under international law." },
+    ]
   },
   {
-    tag: "THE BLOCKADE — OCT 22",
-    q: "Why did Kennedy move the naval blockade line closer to Cuba during the standoff?",
-    options: [
-      "To prevent Soviet submarines from escaping",
-      "To give Soviet ships more time to turn around and avoid a confrontation",
-      "Because Congress demanded tighter control of Cuban waters",
-      "U-2 photos showed missiles were already operational"
-    ],
-    correct: 1,
-    note: "Kennedy shortened the blockade line from 800 to 500 miles to buy Khrushchev more hours. Dean Rusk famously said afterward: 'We're eyeball to eyeball, and I think the other fellow just blinked.'"
+    date: "October 27, 1962 — Black Saturday",
+    text: "A U-2 has been shot down over Cuba. Pilot Rudolf Anderson is dead. Your generals are demanding immediate retaliation — airstrikes within hours. This is the most dangerous moment in human history.",
+    choices: [
+      { text: "Authorize retaliatory airstrikes against Cuban air defenses — respond to force with force", tensionDelta: +40, isKennedy: false, feedback: "Kennedy refused. He reportedly said 'There's always some SOB who doesn't get the word.' He understood that retaliation could trigger an irreversible chain of events on the world's most dangerous day." },
+      { text: "Respond to Khrushchev's earlier peaceful letter — ignore the shootdown for now", tensionDelta: -14, isKennedy: true, feedback: "The 'Trollope Ploy.' Kennedy responded to Khrushchev's emotional Friday letter and simply ignored the harder Saturday demands. It was a calculated gamble that Khrushchev wanted peace more than war." },
+      { text: "Issue a nuclear ultimatum — any further attacks mean war", tensionDelta: +38, isKennedy: false, feedback: "Explicit nuclear threats were deliberately avoided. Kennedy understood that boxing Khrushchev in with ultimatums could force him to act aggressively to save face." },
+    ]
   },
   {
-    tag: "SUBMARINE B-59",
-    q: "What nearly caused Soviet submarine B-59 to fire a nuclear torpedo at the US Navy?",
-    options: [
-      "Captain Savitsky received a direct order from Moscow to attack",
-      "The submarine was depth-charged by the US Navy and the captain believed war had started",
-      "A navigation error placed the sub inside US territorial waters",
-      "Communications equipment failed and the captain assumed the worst"
-    ],
-    correct: 1,
-    note: "US destroyers dropped depth charges to force B-59 to surface. Out of contact with Moscow for days, Captain Savitsky believed war had begun. Officer Vasili Arkhipov refused to authorize launch — possibly saving the world."
+    date: "October 27–28, 1962",
+    text: "RFK meets Soviet Ambassador Dobrynin in secret. You have one chance to close a deal and end the crisis. What do you offer?",
+    choices: [
+      { text: "Promise not to invade Cuba — publicly. Demand all Soviet missiles removed immediately.", tensionDelta: +10, isKennedy: false, feedback: "A public-only deal would have put Khrushchev in an impossible position with Soviet hardliners. He needed something he could point to as a win." },
+      { text: "Promise not to invade Cuba publicly + secretly agree to remove Jupiter missiles from Turkey within 6 months", tensionDelta: -22, isKennedy: true, feedback: "This is exactly what ended the crisis. The Turkey deal was kept secret for decades. Kennedy told RFK: if the Soviets don't accept by tomorrow, military action begins. They accepted the next morning." },
+      { text: "Demand total Soviet withdrawal AND UN inspections AND guarantees about Berlin", tensionDelta: +15, isKennedy: false, feedback: "Kennedy resisted pressure to demand more. The primary goal was removing the missiles without war — not humiliating the Soviet Union. Demanding too much could collapse the deal entirely." },
+    ]
   },
-  {
-    tag: "THE UN — OCT 25",
-    q: "What did US Ambassador Adlai Stevenson famously do at the UN Security Council?",
-    options: [
-      "Proposed a ceasefire and offered to withdraw US forces from the Caribbean",
-      "Presented spy plane photographs and demanded the Soviet ambassador admit the missiles existed",
-      "Asked the UN Secretary-General to personally negotiate with Castro",
-      "Walked out of the session to protest Soviet lying"
-    ],
-    correct: 1,
-    note: "When Soviet Ambassador Zorin denied the missiles existed, Stevenson showed the aerial photographs and said he was prepared to wait for a response 'until hell freezes over.' It became one of the most famous moments in UN history."
-  },
-  {
-    tag: "BLACK SATURDAY — OCT 27",
-    q: "Why is October 27, 1962 considered the most dangerous day of the entire crisis?",
-    options: [
-      "Kennedy and Khrushchev exchanged direct threats of nuclear war over the phone",
-      "A US U-2 was shot down over Cuba, another strayed into Soviet airspace, and Castro urged Khrushchev to launch a first strike",
-      "Soviet ground troops in Cuba opened fire on a US naval vessel",
-      "Both countries' nuclear launch systems briefly malfunctioned simultaneously"
-    ],
-    correct: 1,
-    note: "Multiple simultaneous crises converged: Rudolf Anderson's U-2 was shot down (he died), another U-2 accidentally entered Soviet airspace over Alaska, and Castro wrote to Khrushchev urging a first nuclear strike on the US."
-  },
-  {
-    tag: "THE DEAL — OCT 28",
-    q: "What was the secret part of the agreement that ended the crisis?",
-    options: [
-      "The US secretly agreed to recognize Cuba's communist government",
-      "The US secretly agreed to remove its Jupiter missiles from Turkey within 6 months",
-      "The US secretly paid the USSR $500 million to withdraw the missiles",
-      "The US secretly withdrew all naval forces from the Caribbean for 30 days"
-    ],
-    correct: 1,
-    note: "Robert Kennedy met Soviet Ambassador Dobrynin on the night of Oct 27. The public deal: no US invasion of Cuba. The secret deal: Jupiter missiles removed from Turkey within 6 months. Kennedy demanded this never be made public."
-  },
-  {
-    tag: "KEY FACTS",
-    q: "How many Soviet troops were secretly stationed in Cuba — a number far higher than US intelligence estimated?",
-    options: [
-      "About 5,000",
-      "About 10,000",
-      "About 42,000",
-      "About 90,000"
-    ],
-    correct: 2,
-    note: "The US estimated roughly 10,000 Soviet troops in Cuba. The actual number was 42,000 — with tactical nuclear weapons they were pre-authorized to use against any US invasion force."
-  },
-  {
-    tag: "LEGACY",
-    q: "What direct communication tool was created between Washington and Moscow as a result of the crisis?",
-    options: [
-      "The United Nations Security Council's emergency hotline",
-      "The Moscow–Washington Direct Communications Link (the 'Hotline')",
-      "A permanent CIA–KGB back-channel using coded newspaper ads",
-      "A NATO communications satellite dedicated to US-Soviet messaging"
-    ],
-    correct: 1,
-    note: "The Washington–Moscow Hotline (nicknamed the 'Red Phone,' though it was never actually a red phone) was established in June 1963 so leaders could communicate instantly during future crises."
-  }
 ];
 
+/* ── TELEGRAM ── */
+const TELEGRAMS = [
+  {
+    header: "FROM: CIA INTELLIGENCE DIRECTORATE\nTO: EXCOMM\nDATE: OCTOBER 16, 1962\nSUBJECT: CUBAN MISSILE INSTALLATIONS",
+    blanks: ["U-2", "quarantine", "42,000", "DEFCON 2"],
+    wordBank: ["quarantine", "U-2", "invasion", "DEFCON 2", "42,000", "10,000", "blockade", "DEFCON 3"],
+    template: [
+      { type:"text", content:"Aerial photographs taken by a " },
+      { type:"blank", answer:"U-2", hint:"spy plane" },
+      { type:"text", content:" reconnaissance aircraft on October 14 confirm Soviet nuclear missile installations in western Cuba. President Kennedy has ordered a naval " },
+      { type:"blank", answer:"quarantine", hint:"not a blockade" },
+      { type:"text", content:" around the island. Intelligence estimates of Soviet forces in Cuba stand at 10,000 troops — the actual figure, now believed to be " },
+      { type:"blank", answer:"42,000", hint:"four times higher than estimated" },
+      { type:"text", content:", includes tactical nuclear weapons. US Strategic Air Command has been elevated to " },
+      { type:"blank", answer:"DEFCON 2", hint:"highest ever reached" },
+      { type:"text", content:" — the only time in history." },
+    ]
+  },
+  {
+    header: "FROM: WHITE HOUSE SITUATION ROOM\nTO: CLASSIFIED DISTRIBUTION\nDATE: OCTOBER 27, 1962\nSUBJECT: BLACK SATURDAY INCIDENT REPORT",
+    blanks: ["Rudolf Anderson", "Vasili Arkhipov", "Trollope Ploy", "Turkey"],
+    wordBank: ["Rudolf Anderson", "Vasili Arkhipov", "Trollope Ploy", "Turkey", "Dean Rusk", "Curtis LeMay", "Bait and Switch", "Italy"],
+    template: [
+      { type:"text", content:"Today, U-2 pilot Major " },
+      { type:"blank", answer:"Rudolf Anderson", hint:"KIA over Cuba" },
+      { type:"text", content:" was shot down and killed over Cuba. On Soviet submarine B-59, officer " },
+      { type:"blank", answer:"Vasili Arkhipov", hint:"refused to authorize a nuclear torpedo" },
+      { type:"text", content:" refused to authorize a nuclear torpedo launch, likely preventing nuclear war. President Kennedy chose to respond only to Khrushchev's peaceful Friday letter — ignoring the harsher Saturday demands. This tactic is known as the " },
+      { type:"blank", answer:"Trollope Ploy", hint:"responding to the favorable message" },
+      { type:"text", content:". The secret element of the final deal: US Jupiter missiles will be quietly removed from " },
+      { type:"blank", answer:"Turkey", hint:"a NATO ally bordering the USSR" },
+      { type:"text", content:" within six months." },
+    ]
+  },
+  {
+    header: "FROM: STATE DEPARTMENT HISTORICAL DIVISION\nTO: DECLASSIFIED ARCHIVE\nDATE: DECLASSIFIED 1992\nSUBJECT: CRISIS LEGACY SUMMARY",
+    blanks: ["Hotline", "Partial Nuclear Test Ban Treaty", "Mutually Assured Destruction", "13"],
+    wordBank: ["Hotline", "Partial Nuclear Test Ban Treaty", "Mutually Assured Destruction", "13", "Red Phone", "Nuclear Non-Proliferation Treaty", "Mutual Deterrence", "17"],
+    template: [
+      { type:"text", content:"The Cuban Missile Crisis lasted " },
+      { type:"blank", answer:"13", hint:"October 16–28" },
+      { type:"text", content:" days. In its aftermath, a direct communications link called the " },
+      { type:"blank", answer:"Hotline", hint:"established 1963, not actually a red phone" },
+      { type:"text", content:" was established between Washington and Moscow. The " },
+      { type:"blank", answer:"Partial Nuclear Test Ban Treaty", hint:"signed 1963, first arms control agreement" },
+      { type:"text", content:" was signed in 1963. The doctrine that made nuclear war irrational — because both sides would be destroyed — became known as " },
+      { type:"blank", answer:"Mutually Assured Destruction", hint:"the acronym says it all" },
+      { type:"text", content:"." },
+    ]
+  },
+];
+
+/* ── MATCHING ── */
 const MATCH_PAIRS = [
-  { person: "Gen. Curtis LeMay",   role: "Air Force Chief",       position: "\"We must strike now — every hour of delay puts American cities at risk.\"" },
-  { person: "Robert Kennedy",       role: "Attorney General",      position: "\"A sneak attack would be Pearl Harbor in reverse. We cannot do this.\"" },
-  { person: "Adlai Stevenson",      role: "UN Ambassador",         position: "\"Don't wait for the translation — yes or no? Do those missiles exist?\"" },
-  { person: "Robert McNamara",      role: "Sec. of Defense",       position: "\"I stepped outside and looked at the sunset. I wondered if it would be my last.\"" },
-  { person: "Dean Rusk",            role: "Sec. of State",         position: "\"We're eyeball to eyeball, and I think the other fellow just blinked.\"" },
-  { person: "Vasili Arkhipov",      role: "Soviet Sub Officer",    position: "Refused to authorize a nuclear torpedo launch on submarine B-59, possibly saving the world." },
+  { person:"Gen. Curtis LeMay",  role:"Air Force Chief",    quote:"\"We must strike now — every hour of delay puts American cities at risk.\"" },
+  { person:"Robert Kennedy",     role:"Attorney General",   quote:"\"A sneak attack would be Pearl Harbor in reverse. My brother won't do this.\"" },
+  { person:"Adlai Stevenson",    role:"UN Ambassador",      quote:"\"Don't wait for the translation — yes or no? Do those missiles exist?\"" },
+  { person:"Robert McNamara",    role:"Sec. of Defense",    quote:"\"I stepped outside and looked at the sunset. I wondered if it would be my last.\"" },
+  { person:"Dean Rusk",          role:"Sec. of State",      quote:"\"We're eyeball to eyeball, and I think the other fellow just blinked.\"" },
+  { person:"Vasili Arkhipov",    role:"Soviet Sub Officer", quote:"Refused to authorize a nuclear torpedo on submarine B-59 — possibly saving the world." },
 ];
 
-const TIMELINE_EVENTS = [
-  { id: 0, text: "U-2 spy plane photographs Soviet missile sites in Cuba",              correctSlot: 0 },
-  { id: 1, text: "Kennedy addresses the nation on live television",                     correctSlot: 1 },
-  { id: 2, text: "Soviet ships approach the naval blockade line — then turn back",       correctSlot: 2 },
-  { id: 3, text: "Adlai Stevenson confronts the USSR at the UN Security Council",       correctSlot: 3 },
-  { id: 4, text: "U-2 shot down; Black Saturday — most dangerous day of the crisis",    correctSlot: 4 },
-  { id: 5, text: "Radio Moscow broadcasts Khrushchev's acceptance of the deal",         correctSlot: 5 },
+/* ── TIMELINE ── */
+const TL_EVENTS = [
+  { id:0, text:"U-2 spy plane photographs Soviet missile sites in Cuba",             correctSlot:0 },
+  { id:1, text:"Kennedy addresses the nation on live television",                    correctSlot:1 },
+  { id:2, text:"Soviet ships approach the blockade line — then turn back",           correctSlot:2 },
+  { id:3, text:"Stevenson confronts the USSR at the UN Security Council",           correctSlot:3 },
+  { id:4, text:"U-2 shot down over Cuba — Black Saturday",                          correctSlot:4 },
+  { id:5, text:"Radio Moscow broadcasts Khrushchev's acceptance of the deal",       correctSlot:5 },
+];
+const TL_DATES = ["Oct 14","Oct 22","Oct 24","Oct 25","Oct 27","Oct 28"];
+
+const QUOTES = [
+  { text:"We're eyeball to eyeball, and I think the other fellow just blinked.", author:"Dean Rusk, Secretary of State" },
+  { text:"Nuclear war is not a chess game. There's no way to win — only different degrees of losing.", author:"President John F. Kennedy" },
+  { text:"I thought it was the last Saturday I would ever see.", author:"Robert McNamara, Secretary of Defense" },
+  { text:"Only fools can allow themselves a nuclear war.", author:"Nikita Khrushchev, Premier of the USSR" },
 ];
 
-const TIMELINE_SLOT_DATES = [
-  "Oct 14", "Oct 22", "Oct 24", "Oct 25", "Oct 27", "Oct 28"
-];
-
-const DEBRIEF_QUOTES = [
-  { text: "We're eyeball to eyeball, and I think the other fellow just blinked.", author: "Dean Rusk, Secretary of State" },
-  { text: "Nuclear war is not a chess game. There's no way to win — only different degrees of losing.", author: "President John F. Kennedy" },
-  { text: "I thought it was the last Saturday I would ever see.", author: "Robert McNamara, Secretary of Defense" },
-  { text: "Only fools can allow themselves a nuclear war.", author: "Nikita Khrushchev, Premier of the USSR" },
-];
-
-// ============================================================
+// ═══════════════════════════════════════════════
 // STATE
-// ============================================================
-let quizIndex = 0;
-let quizScore = 0;
-let quizAnswered = false;
+// ═══════════════════════════════════════════════
+let simStep = 0;
+let simTension = 35;
+let simScore = 0;
 
-let matchSelected = null;   // index of selected left item
-let matchPairs = [];        // shuffled copy
-let matchRightShuffled = [];
-let matchCorrect = 0;
-let matchResults = [];      // [{leftIdx, rightIdx, ok}]
+let tgStep = 0;
+let tgCorrect = 0;
+let tgSelectedWord = null;
+let tgActiveBlank = null;
+let tgState = [];   // per-document: array of {answer, filled, correct}
 
-let tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null); // slotIndex -> eventId or null
-let tlCorrect = 0;
-let tlChecked = false;
-let tlDragId = null;
+let matchPairs = [], matchRightOrder = [], matchResults = [], matchSelected = null, matchCorrect = 0;
+let tlContents = new Array(TL_EVENTS.length).fill(null), tlCorrect = 0, tlChecked = false;
 
-// ============================================================
-// NAV HELPERS
-// ============================================================
-function show(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0,0);
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+function tensionColor(t){
+  if(t>=80) return '#c84040';
+  if(t>=60) return '#c87840';
+  if(t>=40) return '#c8a84b';
+  return '#4a8c4a';
+}
+function tensionLabel(t){
+  if(t>=90) return 'NUCLEAR WAR IMMINENT';
+  if(t>=75) return 'EXTREME CRISIS';
+  if(t>=55) return 'HIGH ALERT';
+  if(t>=35) return 'ELEVATED CONCERN';
+  return 'CAUTIOUS DIPLOMACY';
 }
 
-function startActivity() {
-  quizIndex = 0;
-  quizScore = 0;
-  renderQuestion();
-  show('quiz');
+// ═══════════════════════════════════════════════
+// TENSION SIMULATOR
+// ═══════════════════════════════════════════════
+function startSim(){
+  simStep = 0; simTension = 35; simScore = 0;
+  renderSim();
+  show('tension-sim');
 }
 
-function restartActivity() {
-  quizIndex = 0;
-  quizScore = 0;
-  matchSelected = null;
-  matchCorrect = 0;
-  matchResults = [];
-  tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null);
-  tlCorrect = 0;
-  tlChecked = false;
-  tlDragId = null;
-  renderQuestion();
-  show('intro');
-}
+function renderSim(){
+  const sc = SIM_SCENARIOS[simStep];
+  document.getElementById('sim-step-label').textContent = `SCENARIO ${simStep+1} / ${SIM_SCENARIOS.length}`;
+  document.getElementById('sim-progress').style.width = `${((simStep+1)/SIM_SCENARIOS.length)*100}%`;
+  document.getElementById('sim-date').textContent = sc.date;
+  document.getElementById('sim-text').textContent = sc.text;
+  document.getElementById('sim-feedback').className = 'sim-feedback';
+  document.getElementById('sim-next-btn').style.display = 'none';
+  updateTensionBar();
 
-// ============================================================
-// QUIZ
-// ============================================================
-function renderQuestion() {
-  const q = QUIZ_QUESTIONS[quizIndex];
-  const total = QUIZ_QUESTIONS.length;
-
-  document.getElementById('q-counter').textContent = `QUESTION ${quizIndex + 1} / ${total}`;
-  document.getElementById('q-score-live').textContent = `Score: ${quizScore}`;
-  document.getElementById('q-progress').style.width = `${((quizIndex + 1) / total) * 100}%`;
-  document.getElementById('q-round-tag').textContent = q.tag;
-  document.getElementById('q-text').textContent = q.q;
-
-  const keys = ['A', 'B', 'C', 'D'];
-  const optionsEl = document.getElementById('q-options');
-  optionsEl.innerHTML = '';
-  q.options.forEach((opt, i) => {
+  const choicesEl = document.getElementById('sim-choices');
+  choicesEl.innerHTML = '';
+  sc.choices.forEach((ch, i) => {
     const btn = document.createElement('button');
-    btn.className = 'option-btn';
-    btn.innerHTML = `<span class="option-key">${keys[i]}.</span><span>${opt}</span>`;
-    btn.onclick = () => answerQuestion(i);
-    optionsEl.appendChild(btn);
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span style="color:var(--primary);flex-shrink:0;font-family:var(--font-display);font-size:11px;margin-top:2px;">${['A','B','C'][i]}.</span><span>${ch.text}</span>`;
+    btn.onclick = () => pickChoice(i);
+    choicesEl.appendChild(btn);
   });
-
-  const fb = document.getElementById('q-feedback');
-  fb.className = 'feedback-box';
-  document.getElementById('q-next-btn').style.display = 'none';
-  quizAnswered = false;
 }
 
-function answerQuestion(idx) {
-  if (quizAnswered) return;
-  quizAnswered = true;
+function pickChoice(idx){
+  const sc = SIM_SCENARIOS[simStep];
+  const ch = sc.choices[idx];
+  const btns = document.querySelectorAll('#sim-choices .choice-btn');
+  btns.forEach(b => b.disabled = true);
 
-  const q = QUIZ_QUESTIONS[quizIndex];
-  const correct = idx === q.correct;
-  if (correct) quizScore++;
+  const wasKennedy = ch.isKennedy;
+  if(wasKennedy) simScore++;
 
-  const btns = document.querySelectorAll('#q-options .option-btn');
-  btns.forEach((btn, i) => {
-    btn.disabled = true;
-    if (i === q.correct) btn.classList.add('correct');
-    else if (i === idx && !correct) btn.classList.add('wrong');
+  // Style chosen button
+  btns[idx].classList.add(wasKennedy ? 'chose-this' : 'bad-chose');
+
+  // Show real Kennedy choice
+  sc.choices.forEach((c,i) => {
+    if(c.isKennedy && i !== idx) btns[i].classList.add('real-choice');
+    if(c.isKennedy && i === idx) btns[i].classList.add('real-choice','chose-this');
   });
 
-  const fb = document.getElementById('q-feedback');
-  fb.className = 'feedback-box show ' + (correct ? 'correct-fb' : 'wrong-fb');
-  document.getElementById('q-feedback-result').textContent = correct ? '✓ Correct' : '✗ Incorrect';
-  document.getElementById('q-feedback-note').textContent = q.note;
+  // Update tension
+  simTension = clamp(simTension + ch.tensionDelta, 0, 100);
+  updateTensionBar(ch.tensionDelta > 0);
 
-  document.getElementById('q-score-live').textContent = `Score: ${quizScore}`;
-  document.getElementById('q-next-btn').style.display = 'inline-flex';
+  // Feedback
+  const fb = document.getElementById('sim-feedback');
+  fb.className = 'sim-feedback show ' + (wasKennedy ? 'good' : 'bad');
+  fb.innerHTML = `<strong style="color:${wasKennedy?'#6abf6a':'#e06060'}">${wasKennedy?'✓ Kennedy\'s Choice':'✗ Not What Kennedy Did'}</strong><br>${ch.feedback}`;
+
+  document.getElementById('sim-next-btn').style.display = 'inline-flex';
+  document.getElementById('sim-next-btn').textContent = simStep < SIM_SCENARIOS.length-1 ? 'Next Scenario →' : 'Continue →';
 }
 
-function nextQuestion() {
-  quizIndex++;
-  if (quizIndex >= QUIZ_QUESTIONS.length) {
-    initMatching();
-    show('matching');
-  } else {
-    renderQuestion();
+function updateTensionBar(shake){
+  const bar   = document.getElementById('sim-bar');
+  const val   = document.getElementById('sim-tension-val');
+  const wrap  = document.getElementById('sim-bar-wrap');
+  const status= document.getElementById('sim-status-text');
+  const col   = tensionColor(simTension);
+  bar.style.width = simTension+'%';
+  bar.style.background = col;
+  val.textContent = simTension;
+  val.style.color = col;
+  status.textContent = tensionLabel(simTension);
+  status.style.color = col;
+  if(shake){ wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
+  else      { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('pulse-g'); setTimeout(()=>wrap.classList.remove('pulse-g'),500); }
+}
+
+function simNext(){
+  simStep++;
+  if(simStep >= SIM_SCENARIOS.length){ initTelegram(); show('telegram'); }
+  else renderSim();
+}
+
+// ═══════════════════════════════════════════════
+// DECODE THE TELEGRAM
+// ═══════════════════════════════════════════════
+function initTelegram(){
+  tgStep = 0; tgCorrect = 0;
+  renderTelegram();
+}
+
+function renderTelegram(){
+  const doc = TELEGRAMS[tgStep];
+  document.getElementById('tg-step-label').textContent = `DOCUMENT ${tgStep+1} / ${TELEGRAMS.length}`;
+  document.getElementById('tg-progress').style.width = `${((tgStep+1)/TELEGRAMS.length)*100}%`;
+  document.getElementById('tg-header').innerHTML = doc.header.replace(/\n/g,'<br>');
+  document.getElementById('tg-next-btn').style.display = 'none';
+  document.getElementById('tg-score-label').textContent = '';
+  tgSelectedWord = null;
+  tgActiveBlank = null;
+
+  // Build blank state
+  tgState = doc.blanks.map(ans => ({ answer:ans, filled:null, correct:null }));
+
+  // Render word bank
+  const bankEl = document.getElementById('tg-bank');
+  bankEl.innerHTML = '';
+  shuffle(doc.wordBank).forEach(word => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = word;
+    chip.dataset.word = word;
+    chip.onclick = () => selectWord(word, chip);
+    bankEl.appendChild(chip);
+  });
+
+  // Render body
+  renderTelegramBody();
+}
+
+function renderTelegramBody(){
+  const doc = TELEGRAMS[tgStep];
+  const bodyEl = document.getElementById('tg-body');
+  bodyEl.innerHTML = '';
+  let blankIdx = 0;
+
+  doc.template.forEach(seg => {
+    if(seg.type === 'text'){
+      bodyEl.appendChild(document.createTextNode(seg.content));
+    } else {
+      const idx = blankIdx++;
+      const state = tgState[idx];
+      const span = document.createElement('span');
+      span.className = 'blank' + (state.correct===true?' filled-ok':state.correct===false?' filled-err':'') + (tgActiveBlank===idx?' active':'');
+      span.dataset.idx = idx;
+      span.style.minWidth = (seg.answer.length * 10 + 20) + 'px';
+      span.textContent = state.filled || `[${seg.hint}]`;
+      if(state.correct===null){
+        span.onclick = () => clickBlank(idx);
+      }
+      bodyEl.appendChild(span);
+    }
+  });
+}
+
+function selectWord(word, chip){
+  // Deselect all
+  document.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('selected'));
+  if(tgSelectedWord === word){ tgSelectedWord = null; return; }
+  tgSelectedWord = word;
+  chip.classList.add('selected');
+
+  // If a blank is already active, fill it
+  if(tgActiveBlank !== null) fillBlank(tgActiveBlank);
+}
+
+function clickBlank(idx){
+  if(tgState[idx].correct !== null) return; // already correctly filled
+  tgActiveBlank = idx;
+  // Re-render to show active state
+  renderTelegramBody();
+  if(tgSelectedWord) fillBlank(idx);
+}
+
+function fillBlank(idx){
+  if(tgSelectedWord === null) return;
+  const doc = TELEGRAMS[tgStep];
+  const correct = tgSelectedWord === tgState[idx].answer;
+  tgState[idx].filled = tgSelectedWord;
+  tgState[idx].correct = correct;
+  if(correct) tgCorrect++;
+
+  // Mark chip as used if correct (can't reuse correct word)
+  if(correct){
+    document.querySelectorAll('.word-chip').forEach(c => {
+      if(c.dataset.word === tgSelectedWord) c.classList.add('used');
+    });
+  }
+
+  tgSelectedWord = null;
+  tgActiveBlank = null;
+  document.querySelectorAll('.word-chip').forEach(c=>c.classList.remove('selected'));
+  renderTelegramBody();
+
+  // Check if all blanks filled
+  const allDone = tgState.every(s => s.correct === true || (s.filled && s.correct === false));
+  const allCorrect = tgState.every(s => s.correct === true);
+  if(allDone || allCorrect){
+    const docScore = tgState.filter(s=>s.correct===true).length;
+    document.getElementById('tg-score-label').textContent = `${docScore} / ${tgState.length} correct`;
+    document.getElementById('tg-next-btn').style.display = 'inline-flex';
+    document.getElementById('tg-next-btn').textContent = tgStep < TELEGRAMS.length-1 ? 'Next Document →' : 'Continue →';
   }
 }
 
-// ============================================================
+function tgNext(){
+  tgStep++;
+  if(tgStep >= TELEGRAMS.length){ initMatching(); show('matching'); }
+  else renderTelegram();
+}
+
+// ═══════════════════════════════════════════════
 // MATCHING
-// ============================================================
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function initMatching() {
-  matchPairs = shuffle(MATCH_PAIRS);
-  matchRightShuffled = shuffle(matchPairs.map((_, i) => i)); // shuffled indices into matchPairs
-  matchCorrect = 0;
-  matchResults = matchPairs.map(() => null); // null = unmatched
-  matchSelected = null;
+// ═══════════════════════════════════════════════
+function initMatching(){
+  matchPairs = shuffle([...MATCH_PAIRS]);
+  matchRightOrder = shuffle(matchPairs.map((_,i)=>i));
+  matchResults = matchPairs.map(()=>null);
+  matchSelected = null; matchCorrect = 0;
   renderMatching();
 }
 
-function renderMatching() {
-  const leftEl = document.getElementById('match-left');
+function renderMatching(){
+  const leftEl  = document.getElementById('match-left');
   const rightEl = document.getElementById('match-right');
-  leftEl.innerHTML = '';
-  rightEl.innerHTML = '';
+  leftEl.innerHTML=''; rightEl.innerHTML='';
 
-  matchPairs.forEach((pair, i) => {
+  matchPairs.forEach((pair,i) => {
     const div = document.createElement('div');
-    div.className = 'match-item';
-    div.dataset.idx = i;
-    div.innerHTML = `<strong>${pair.person}</strong><br><span style="font-size:10px;color:var(--text-faint);letter-spacing:0.1em;">${pair.role}</span>`;
-    const result = matchResults[i];
-    if (result === true)  div.classList.add('matched-ok');
-    if (result === false) div.classList.add('matched-err');
-    if (result !== null)  div.classList.add('disabled');
-    if (matchSelected === i && result === null) div.classList.add('selected');
-    if (result === null) div.onclick = () => selectLeft(i);
+    div.className='match-item';
+    div.innerHTML=`<strong>${pair.person}</strong><br><span style="font-size:10px;color:var(--text-faint);letter-spacing:0.1em;">${pair.role}</span>`;
+    const r = matchResults[i];
+    if(r===true)  div.classList.add('matched-ok');
+    if(r===false) div.classList.add('matched-err');
+    if(r!==null)  div.classList.add('disabled');
+    if(matchSelected===i && r===null) div.classList.add('selected');
+    if(r===null) div.onclick=()=>selectLeft(i);
     leftEl.appendChild(div);
   });
 
-  matchRightShuffled.forEach((pairIdx, ri) => {
+  matchRightOrder.forEach(pairIdx => {
     const pair = matchPairs[pairIdx];
     const div = document.createElement('div');
-    div.className = 'match-item';
-    div.dataset.pairIdx = pairIdx;
-    div.dataset.rightIdx = ri;
-    div.textContent = pair.position;
-
-    // Check if this right item has already been matched
-    const alreadyMatched = matchResults[pairIdx] !== null;
-    if (alreadyMatched) {
-      div.classList.add(matchResults[pairIdx] ? 'matched-ok' : 'matched-err');
-      div.classList.add('disabled');
-    } else {
-      div.onclick = () => selectRight(pairIdx);
-    }
+    div.className='match-item';
+    div.textContent=pair.quote;
+    const r = matchResults[pairIdx];
+    if(r!==null){ div.classList.add(r?'matched-ok':'matched-err'); div.classList.add('disabled'); }
+    else div.onclick=()=>selectRight(pairIdx);
     rightEl.appendChild(div);
   });
 
-  const remaining = matchResults.filter(r => r === null).length;
-  document.getElementById('match-status').textContent =
-    remaining > 0 ? (matchSelected !== null ? 'Now select their position →' : `${remaining} left to match`) : 'All matched!';
-
-  if (remaining === 0) {
-    document.getElementById('match-next-btn').style.display = 'inline-flex';
-  }
+  const rem = matchResults.filter(r=>r===null).length;
+  document.getElementById('match-status').textContent = rem>0 ? (matchSelected!==null?'Now select their quote →':`${rem} left`) : 'All matched!';
+  if(rem===0) document.getElementById('match-next-btn').style.display='inline-flex';
 }
 
-function selectLeft(i) {
-  if (matchResults[i] !== null) return;
-  matchSelected = (matchSelected === i) ? null : i;
+function selectLeft(i){ if(matchResults[i]!==null)return; matchSelected=(matchSelected===i)?null:i; renderMatching(); }
+function selectRight(pairIdx){
+  if(matchSelected===null||matchResults[pairIdx]!==null)return;
+  const correct = matchSelected===pairIdx;
+  matchResults[matchSelected]=correct;
+  if(correct) matchCorrect++;
+  matchSelected=null;
   renderMatching();
 }
+function goToTimeline(){ initTimeline(); show('timeline'); }
 
-function selectRight(pairIdx) {
-  if (matchSelected === null) return;
-  if (matchResults[pairIdx] !== null) return;
-
-  const correct = matchSelected === pairIdx;
-  matchResults[matchSelected] = correct;
-  matchResults[pairIdx] = correct; // mark the right side too (same index since pairs align)
-  if (correct) matchCorrect++;
-  matchSelected = null;
-  renderMatching();
-}
-
-function goToTimeline() {
-  initTimeline();
-  show('timeline');
-}
-
-// ============================================================
+// ═══════════════════════════════════════════════
 // TIMELINE
-// ============================================================
-function initTimeline() {
-  tlSlotContents = new Array(TIMELINE_EVENTS.length).fill(null);
-  tlChecked = false;
-  tlDragId = null;
+// ═══════════════════════════════════════════════
+function initTimeline(){
+  tlContents=new Array(TL_EVENTS.length).fill(null);
+  tlChecked=false; tlCorrect=0;
   renderTimeline();
 }
 
-function renderTimeline() {
-  const slotsEl = document.getElementById('tl-slots');
-  const bankEl  = document.getElementById('tl-bank');
-  slotsEl.innerHTML = '';
-  bankEl.innerHTML  = '';
+function renderTimeline(){
+  const slotsEl=document.getElementById('tl-slots');
+  const bankEl=document.getElementById('tl-bank');
+  slotsEl.innerHTML=''; bankEl.innerHTML='';
 
-  // Render slots
-  TIMELINE_EVENTS.forEach((_, slotIdx) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'tl-drop-zone';
-    wrap.dataset.slot = slotIdx;
-
-    const label = document.createElement('span');
-    label.className = 'tl-slot-label';
-    label.textContent = `${slotIdx + 1}. ${TIMELINE_SLOT_DATES[slotIdx]}`;
-    wrap.appendChild(label);
-
-    const eventId = tlSlotContents[slotIdx];
-    if (eventId !== null) {
-      const ev = TIMELINE_EVENTS.find(e => e.id === eventId);
-      const card = document.createElement('div');
-      card.className = 'tl-card';
-      card.textContent = ev.text;
-      card.draggable = !tlChecked;
-      card.dataset.eventId = ev.id;
-      card.dataset.fromSlot = slotIdx;
-      if (!tlChecked) setupCardDrag(card);
-      if (tlChecked) {
-        const ok = ev.correctSlot === slotIdx;
-        wrap.classList.add(ok ? 'filled-ok' : 'filled-err');
-        card.style.color = ok ? '#8ad48a' : '#e08080';
-        card.style.borderColor = ok ? 'var(--success)' : 'var(--danger)';
+  TL_EVENTS.forEach((_,si)=>{
+    const wrap=document.createElement('div');
+    wrap.className='tl-drop-zone'; wrap.dataset.slot=si;
+    const lbl=document.createElement('span');
+    lbl.className='tl-slot-label'; lbl.textContent=`${si+1}. ${TL_DATES[si]}`;
+    wrap.appendChild(lbl);
+    const evId=tlContents[si];
+    if(evId!==null){
+      const ev=TL_EVENTS.find(e=>e.id===evId);
+      const card=buildTLCard(ev,si,true);
+      if(tlChecked){
+        const ok=ev.correctSlot===si;
+        wrap.classList.add(ok?'filled-ok':'filled-err');
+        card.style.color=ok?'#8ad48a':'#e08080';
+        card.style.borderColor=ok?'var(--success)':'var(--danger)';
       }
       wrap.appendChild(card);
     } else {
-      const ph = document.createElement('span');
-      ph.style.cssText = 'font-size:11px; color:var(--text-faint); letter-spacing:0.1em;';
-      ph.textContent = 'Drop here';
+      const ph=document.createElement('span');
+      ph.style.cssText='font-size:11px;color:var(--text-faint);letter-spacing:0.1em;';
+      ph.textContent='Drop here';
       wrap.appendChild(ph);
     }
-
-    if (!tlChecked) setupSlotDrop(wrap);
+    if(!tlChecked) setupSlotDrop(wrap);
     slotsEl.appendChild(wrap);
   });
 
-  // Render bank (events not yet placed)
-  const placed = new Set(tlSlotContents.filter(v => v !== null));
-  TIMELINE_EVENTS.forEach(ev => {
-    if (placed.has(ev.id)) return;
-    const card = document.createElement('div');
-    card.className = 'tl-card';
-    card.textContent = ev.text;
-    card.draggable = !tlChecked;
-    card.dataset.eventId = ev.id;
-    card.dataset.fromBank = '1';
-    if (!tlChecked) setupCardDrag(card);
+  const placed=new Set(tlContents.filter(v=>v!==null));
+  TL_EVENTS.forEach(ev=>{
+    if(placed.has(ev.id))return;
+    const card=buildTLCard(ev,null,false);
     bankEl.appendChild(card);
   });
 
-  // Bank drop zone
-  if (!tlChecked) {
-    bankEl.ondragover = e => e.preventDefault();
-    bankEl.ondrop = e => {
+  if(!tlChecked){
+    bankEl.ondragover=e=>e.preventDefault();
+    bankEl.ondrop=e=>{
       e.preventDefault();
-      const fromSlot = parseInt(e.dataTransfer.getData('fromSlot'));
-      if (!isNaN(fromSlot)) {
-        tlSlotContents[fromSlot] = null;
-        renderTimeline();
-      }
+      const fromSlot=e.dataTransfer.getData('fromSlot');
+      if(fromSlot!=='') tlContents[parseInt(fromSlot)]=null;
+      renderTimeline();
     };
   }
 
-  // Status
-  const filled = tlSlotContents.filter(v => v !== null).length;
-  const total  = TIMELINE_EVENTS.length;
-  if (!tlChecked) {
-    document.getElementById('tl-status').textContent = `${filled} / ${total} placed`;
-    if (filled === total) {
-      document.getElementById('tl-next-btn').style.display = 'inline-flex';
-    } else {
-      document.getElementById('tl-next-btn').style.display = 'none';
-    }
+  const filled=tlContents.filter(v=>v!==null).length;
+  if(!tlChecked){
+    document.getElementById('tl-status').textContent=`${filled} / ${TL_EVENTS.length} placed`;
+    document.getElementById('tl-next-btn').style.display=filled===TL_EVENTS.length?'inline-flex':'none';
+    document.getElementById('tl-next-btn').textContent='Check Answers →';
+    document.getElementById('tl-next-btn').onclick=checkTimeline;
   } else {
-    document.getElementById('tl-status').textContent = `${tlCorrect} / ${total} correct`;
-    document.getElementById('tl-next-btn').style.display = 'inline-flex';
+    document.getElementById('tl-status').textContent=`${tlCorrect} / ${TL_EVENTS.length} correct`;
+    document.getElementById('tl-next-btn').style.display='inline-flex';
+    document.getElementById('tl-next-btn').textContent='See Results →';
+    document.getElementById('tl-next-btn').onclick=showResults;
   }
 }
 
-function setupCardDrag(card) {
-  card.addEventListener('dragstart', e => {
-    tlDragId = parseInt(card.dataset.eventId);
-    e.dataTransfer.setData('eventId', tlDragId);
-    if (card.dataset.fromSlot !== undefined) {
-      e.dataTransfer.setData('fromSlot', card.dataset.fromSlot);
-    }
-    setTimeout(() => card.classList.add('dragging'), 0);
-  });
-  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+function buildTLCard(ev,fromSlot,inSlot){
+  const card=document.createElement('div');
+  card.className='tl-card';
+  card.textContent=ev.text;
+  card.draggable=!tlChecked;
+  card.dataset.eventId=ev.id;
+  if(inSlot) card.dataset.fromSlot=fromSlot;
+  else card.dataset.fromBank='1';
+  if(!tlChecked){
+    card.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('eventId',ev.id);
+      if(inSlot) e.dataTransfer.setData('fromSlot',fromSlot);
+      else e.dataTransfer.setData('fromSlot','');
+      setTimeout(()=>card.classList.add('dragging'),0);
+    });
+    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+  }
+  return card;
 }
 
-function setupSlotDrop(wrap) {
-  const slotIdx = parseInt(wrap.dataset.slot);
-  wrap.addEventListener('dragover', e => {
-    e.preventDefault();
-    wrap.classList.add('drag-over');
-  });
-  wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
-  wrap.addEventListener('drop', e => {
-    e.preventDefault();
-    wrap.classList.remove('drag-over');
-    const eventId  = parseInt(e.dataTransfer.getData('eventId'));
-    const fromSlot = e.dataTransfer.getData('fromSlot');
-
-    // Return old occupant to bank (it's auto-handled by null)
-    const displaced = tlSlotContents[slotIdx];
-
-    // Clear old slot
-    if (fromSlot !== '') {
-      tlSlotContents[parseInt(fromSlot)] = null;
-    }
-
-    // If there was something in this slot already, it goes back to bank
-    // (already handled — setting to null above means bank re-renders it)
-
-    // If displaced !== eventId, displaced goes back (render handles it)
-    tlSlotContents[slotIdx] = eventId;
+function setupSlotDrop(wrap){
+  const si=parseInt(wrap.dataset.slot);
+  wrap.addEventListener('dragover',e=>{e.preventDefault();wrap.classList.add('drag-over');});
+  wrap.addEventListener('dragleave',()=>wrap.classList.remove('drag-over'));
+  wrap.addEventListener('drop',e=>{
+    e.preventDefault(); wrap.classList.remove('drag-over');
+    const evId=parseInt(e.dataTransfer.getData('eventId'));
+    const fromSlot=e.dataTransfer.getData('fromSlot');
+    if(fromSlot!=='') tlContents[parseInt(fromSlot)]=null;
+    tlContents[si]=evId;
     renderTimeline();
   });
 }
 
-function goToResults() {
-  if (!tlChecked) {
-    // Check answers
-    tlCorrect = 0;
-    TIMELINE_EVENTS.forEach((ev, slotIdx) => {
-      if (tlSlotContents.findIndex((id, si) => id === ev.id && si === ev.correctSlot) !== -1) tlCorrect++;
-    });
-    // Recount properly
-    tlCorrect = 0;
-    tlSlotContents.forEach((eventId, slotIdx) => {
-      if (eventId === null) return;
-      const ev = TIMELINE_EVENTS.find(e => e.id === eventId);
-      if (ev && ev.correctSlot === slotIdx) tlCorrect++;
-    });
-    tlChecked = true;
-    renderTimeline(); // show colors
-    // Change button label
-    document.getElementById('tl-next-btn').textContent = 'See Results →';
-    document.getElementById('tl-next-btn').onclick = showResults;
-    return;
-  }
-  showResults();
+function checkTimeline(){
+  tlCorrect=0;
+  tlContents.forEach((evId,si)=>{
+    if(evId===null)return;
+    const ev=TL_EVENTS.find(e=>e.id===evId);
+    if(ev&&ev.correctSlot===si) tlCorrect++;
+  });
+  tlChecked=true;
+  renderTimeline();
 }
 
-// ============================================================
+// ═══════════════════════════════════════════════
 // RESULTS
-// ============================================================
-function showResults() {
-  const quizPts   = quizScore;          // 0-10
-  const matchPts  = matchCorrect;       // 0-6
-  const tlPts     = tlCorrect;          // 0-6
-  const total     = quizPts + matchPts + tlPts;
-  const maxTotal  = QUIZ_QUESTIONS.length + MATCH_PAIRS.length + TIMELINE_EVENTS.length;
+// ═══════════════════════════════════════════════
+function showResults(){
+  const simPts  = simScore;          // 0–5
+  const tgPts   = tgCorrect;         // 0–12 (4 per doc × 3)
+  const matchPts= matchCorrect;      // 0–6
+  const tlPts   = tlCorrect;         // 0–6
+  const total   = simPts + tgPts + matchPts + tlPts;
+  const max     = SIM_SCENARIOS.length + TELEGRAMS.reduce((s,d)=>s+d.blanks.length,0) + MATCH_PAIRS.length + TL_EVENTS.length;
 
   document.getElementById('final-score').textContent  = total;
-  document.getElementById('final-out-of').textContent = `/ ${maxTotal} pts`;
+  document.getElementById('final-out-of').textContent = `/ ${max} pts`;
 
-  const pct = total / maxTotal;
-  let grade = '';
-  if (pct >= 0.90) grade = 'CLASSIFICATION: TOP SECRET — Excellent recall';
-  else if (pct >= 0.75) grade = 'CLASSIFICATION: SECRET — Strong understanding';
-  else if (pct >= 0.55) grade = 'CLASSIFICATION: CONFIDENTIAL — Review recommended';
-  else grade = 'CLASSIFICATION: UNCLASSIFIED — Further study required';
-  document.getElementById('final-grade').textContent = grade;
+  const pct = total/max;
+  let grade='';
+  if(pct>=0.90) grade='CLASSIFICATION: TOP SECRET — Outstanding recall';
+  else if(pct>=0.75) grade='CLASSIFICATION: SECRET — Strong understanding';
+  else if(pct>=0.55) grade='CLASSIFICATION: CONFIDENTIAL — Some review needed';
+  else grade='CLASSIFICATION: UNCLASSIFIED — Further study required';
+  document.getElementById('final-grade').textContent=grade;
 
-  const breakdown = document.getElementById('result-breakdown');
-  breakdown.innerHTML = '';
+  const rowsEl=document.getElementById('result-rows');
+  rowsEl.innerHTML='';
   [
-    { label: 'Multiple Choice (10 questions)', score: quizPts,  max: 10 },
-    { label: 'People & Positions Matching',    score: matchPts, max: MATCH_PAIRS.length },
-    { label: 'Timeline Ordering',             score: tlPts,    max: TIMELINE_EVENTS.length },
-  ].forEach(row => {
-    const ok = row.score / row.max >= 0.6;
-    const div = document.createElement('div');
-    div.className = 'result-row ' + (ok ? 'ok' : 'bad');
-    div.innerHTML = `<span class="section-name">${row.label}</span><span class="section-score">${row.score} / ${row.max}</span>`;
-    breakdown.appendChild(div);
+    { label:'Tension Simulator (5 scenarios)', score:simPts,  max:SIM_SCENARIOS.length },
+    { label:'Decode the Telegram (12 blanks)', score:tgPts,   max:TELEGRAMS.reduce((s,d)=>s+d.blanks.length,0) },
+    { label:'Who Said That? (6 matches)',       score:matchPts,max:MATCH_PAIRS.length },
+    { label:'Timeline (6 events)',              score:tlPts,   max:TL_EVENTS.length },
+  ].forEach(row=>{
+    const ok=row.score/row.max>=0.6;
+    const div=document.createElement('div');
+    div.className='result-row '+(ok?'ok':'bad');
+    div.innerHTML=`<span class="rr-label">${row.label}</span><span class="rr-score">${row.score} / ${row.max}</span>`;
+    rowsEl.appendChild(div);
   });
 
-  const quote = DEBRIEF_QUOTES[Math.floor(Math.random() * DEBRIEF_QUOTES.length)];
-  document.getElementById('debrief-quote').innerHTML =
-    `&ldquo;${quote.text}&rdquo;<cite>— ${quote.author}</cite>`;
+  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('debrief-quote').innerHTML=`&ldquo;${q.text}&rdquo;<cite>— ${q.author}</cite>`;
 
   show('results');
+}
+
+function restartAll(){
+  simStep=0; simTension=35; simScore=0;
+  tgStep=0; tgCorrect=0; tgSelectedWord=null; tgActiveBlank=null; tgState=[];
+  matchPairs=[]; matchRightOrder=[]; matchResults=[]; matchSelected=null; matchCorrect=0;
+  tlContents=new Array(TL_EVENTS.length).fill(null); tlCorrect=0; tlChecked=false;
+  show('intro');
 }
 </script>
 </body>
